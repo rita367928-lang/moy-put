@@ -21,8 +21,8 @@
         .vuz-card { border: 1px solid #eee; border-radius: 12px; margin-bottom: 20px; overflow: hidden; cursor: pointer; transition: 0.3s; background: white; }
         .vuz-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.12); transform: translateY(-3px); }
         
-        /* Стили для красивых заглушек вместо фото */
-        .vuz-img-placeholder { width: 100%; height: 160px; display: flex; justify-content: center; align-items: center; color: white; font-size: 3em; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.3); letter-spacing: 2px;}
+        /* Красивый градиент без текста */
+        .vuz-img-placeholder { width: 100%; height: 140px; }
         
         .vuz-info { padding: 20px; }
         .vuz-info h3 { margin: 0 0 5px 0; color: #1a5276; font-size: 1.3em; }
@@ -33,7 +33,7 @@
         .modal-content { background: white; border-radius: 12px; max-width: 600px; width: 100%; position: relative; animation: slideUp 0.3s ease-out; }
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         
-        .modal-header-placeholder { width: 100%; height: 160px; display: flex; justify-content: center; align-items: center; color: white; font-size: 3em; font-weight: bold; border-radius: 12px 12px 0 0; letter-spacing: 2px;}
+        .modal-header-placeholder { width: 100%; height: 140px; border-radius: 12px 12px 0 0; }
         
         .modal-body { padding: 30px; }
         .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: white; background: rgba(0,0,0,0.5); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
@@ -102,27 +102,27 @@
         evt.currentTarget.classList.add('active');
     }
 
-    // База вузов (Цвета и буквы вместо фото)
+    // База вузов (Только цвета, без текста)
     const vuzsData = {
         "Биология и Природа 🌿": [
-            { id: "sechenov", name: "Сеченовский Университет", desc: "Первый МГМУ им. И.М. Сеченова.", metro: "м. Спортивная / Фрунзенская", color: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", short: "МЕД", specs: [ { name: "Лечебное дело", score: "280+" }, { name: "Педиатрия", score: "270+" } ] },
-            { id: "timiryazev", name: "РГАУ-МСХА им. Тимирязева", desc: "Ведущий аграрный университет.", metro: "м. Тимирязевская / Петровско-Разумовская", color: "linear-gradient(135deg, #56ab2f 0%, #a8e063 100%)", short: "АГРО", specs: [ { name: "Ветеринария", score: "240+" }, { name: "Агрономия", score: "190+" } ] }
+            { id: "sechenov", name: "Сеченовский Университет", desc: "Первый МГМУ им. И.М. Сеченова.", metro: "м. Спортивная / Фрунзенская", color: "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)", specs: [ { name: "Лечебное дело", score: "280+" }, { name: "Педиатрия", score: "270+" } ] },
+            { id: "timiryazev", name: "РГАУ-МСХА им. Тимирязева", desc: "Ведущий аграрный университет.", metro: "м. Тимирязевская / Петровско-Разумовская", color: "linear-gradient(135deg, #56ab2f 0%, #a8e063 100%)", specs: [ { name: "Ветеринария", score: "240+" }, { name: "Агрономия", score: "190+" } ] }
         ],
         "IT и Техника ⚙️": [
-            { id: "mfti", name: "МФТИ", desc: "Московский физико-технический институт.", metro: "м. Третьяковская / ст. Физтех", color: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)", short: "IT", specs: [ { name: "Прикладная математика", score: "310+" }, { name: "Информатика", score: "300+" } ] },
-            { id: "hse_it", name: "НИУ ВШЭ (ФКН)", desc: "Факультет компьютерных наук.", metro: "м. Покровка / Китай-город", color: "linear-gradient(135deg, #141e30 0%, #243b55 100%)", short: "КОД", specs: [ { name: "Программная инженерия", score: "295+" }, { name: "Анализ данных", score: "285+" } ] }
+            { id: "mfti", name: "МФТИ", desc: "Московский физико-технический институт.", metro: "м. Третьяковская / ст. Физтех", color: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)", specs: [ { name: "Прикладная математика", score: "310+" }, { name: "Информатика", score: "300+" } ] },
+            { id: "hse_it", name: "НИУ ВШЭ (ФКН)", desc: "Факультет компьютерных наук.", metro: "м. Покровка / Китай-город", color: "linear-gradient(135deg, #141e30 0%, #243b55 100%)", specs: [ { name: "Программная инженерия", score: "295+" }, { name: "Анализ данных", score: "285+" } ] }
         ],
         "Творчество и Дизайн 🎨": [
-            { id: "stroganov", name: "Строгановская академия", desc: "Легендарная школа дизайна.", metro: "м. Сокол", color: "linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%)", short: "АРТ", specs: [ { name: "Дизайн", score: "Творческий + 250" }, { name: "Архитектура", score: "Творческий + 260" } ] }
+            { id: "stroganov", name: "Строгановская академия", desc: "Легендарная школа дизайна.", metro: "м. Сокол", color: "linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%)", specs: [ { name: "Дизайн", score: "Творческий + 250" }, { name: "Архитектура", score: "Творческий + 260" } ] }
         ],
         "Работа с людьми 🤝": [
-            { id: "msu_psy", name: "МГУ (Факультет психологии)", desc: "Главный психологический факультет.", metro: "м. Университет", color: "linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%)", short: "ПСИ", specs: [ { name: "Психология", score: "280+" }, { name: "Клиническая психология", score: "290+" } ] }
+            { id: "msu_psy", name: "МГУ (Факультет психологии)", desc: "Главный психологический факультет.", metro: "м. Университет", color: "linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%)", specs: [ { name: "Психология", score: "280+" }, { name: "Клиническая психология", score: "290+" } ] }
         ],
         "Бизнес и Экономика 📈": [
-            { id: "hse_ec", name: "НИУ ВШЭ", desc: "Флагман экономического образования.", metro: "м. Покровка / Китай-город", color: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)", short: "ЭКО", specs: [ { name: "Экономика", score: "290+" }, { name: "Менеджмент", score: "280+" } ] },
-            { id: "fa", name: "Финансовый университет", desc: "Престижный финансовый вуз.", metro: "м. Аэропорт / Динамо", color: "linear-gradient(135deg, #3a1c71 0%, #d76d77 100%)", short: "ФИН", specs: [ { name: "Финансы и кредит", score: "260+" }, { name: "Бухучет", score: "250+" } ] }
+            { id: "hse_ec", name: "НИУ ВШЭ", desc: "Флагман экономического образования.", metro: "м. Покровка / Китай-город", color: "linear-gradient(135deg, #f12711 0%, #f5af19 100%)", specs: [ { name: "Экономика", score: "290+" }, { name: "Менеджмент", score: "280+" } ] },
+            { id: "fa", name: "Финансовый университет", desc: "Престижный финансовый вуз.", metro: "м. Аэропорт / Динамо", color: "linear-gradient(135deg, #3a1c71 0%, #d76d77 100%)", specs: [ { name: "Финансы и кредит", score: "260+" }, { name: "Бухучет", score: "250+" } ] }
         ],
-        "Неизвестно": [ { id: "unknown", name: "Пройди тест!", desc: "Пройди тест, чтобы получить рекомендации.", metro: "—", color: "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)", short: "?", specs: [] } ]
+        "Неизвестно": [ { id: "unknown", name: "Пройди тест!", desc: "Пройди тест, чтобы получить рекомендации.", metro: "—", color: "linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%)", specs: [] } ]
     };
 
     let currentVuzData = null;
@@ -130,7 +130,7 @@
     function createVuzCard(vuz) {
         return `
             <div class="vuz-card" onclick="openVuz('${vuz.id}')">
-                <div class="vuz-img-placeholder" style="background: ${vuz.color};">${vuz.short}</div>
+                <div class="vuz-img-placeholder" style="background: ${vuz.color};"></div>
                 <div class="vuz-info">
                     <h3>${vuz.name}</h3>
                     <p>${vuz.desc}</p>
@@ -160,7 +160,6 @@
         
         const imgPlaceholder = document.getElementById('modal-img-placeholder');
         imgPlaceholder.style.background = foundVuz.color;
-        imgPlaceholder.innerText = foundVuz.short;
 
         document.getElementById('modal-title').innerText = foundVuz.name;
         document.getElementById('modal-desc').innerText = foundVuz.desc;
