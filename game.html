@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой путь — Симулятор Гоши</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .game-container { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 500px; width: 90%; text-align: center; border: 2px solid #1a5276; position: relative;}
+        
+        .header { margin-bottom: 20px; }
+        .header h1 { margin: 0; color: #1a5276; font-size: 1.8em; }
+        .header p { color: #666; font-size: 0.95em; margin-top: 5px; }
+        
+        .stats { display: flex; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;}
+        .stat-box { font-weight: bold; color: #e67e22; font-size: 1.1em;}
+        .stat-box span { color: #1a5276; }
+
+        .story-text { font-size: 1.1em; line-height: 1.5; margin-bottom: 25px; min-height: 80px; color: #2c3e50;}
+        .story-text b { color: #1abc9c; }
+
+        .actions { display: flex; flex-direction: column; gap: 10px; }
+        .action-btn { background: #e67e22; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1em; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: left; }
+        .action-btn:hover { background: #d35400; transform: translateX(5px); }
+        .action-btn.green { background: #1abc9c; }
+        .action-btn.green:hover { background: #16a085; }
+        .action-btn.blue { background: #3498db; }
+        .action-btn.blue:hover { background: #2980b9; }
+
+        /* Экран результата */
+        #result-screen { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .result-icon { font-size: 4em; margin-bottom: 10px; }
+        .btn-restart { background: #1a5276; margin-top: 20px; width: 100%; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer;}
+        
+        .back-link { display: block; margin-top: 20px; color: #7f8c8d; text-decoration: none; font-weight: bold; font-size: 0.9em;}
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    
+    <!-- ЭКРАН ИГРЫ -->
+    <div id="game-screen">
+        <div class="header">
+            <h1>👦 Симулятор Гоши</h1>
+            <p>Помоги Гоше заработать на подарки к 8 Марта</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">💰 Баланс: <span id="money">0</span> ₽</div>
+            <div class="stat-box">⚡ Энергия: <span id="energy">100</span>%</div>
+        </div>
+
+        <div class="story-text" id="story">
+            Привет! Я Гоша, мне 15 лет. Скоро 8 Марта, и я хочу купить маме красивые духи (3000 ₽), а сестре — большую мягкую игрушку (1500 ₽). Мне нужно заработать <b>4500 рублей</b>. Но сначала мне нужно найти подработку!
+        </div>
+
+        <div class="actions" id="actions">
+            <!-- Кнопки будут генерироваться скриптом -->
+        </div>
+    </div>
+
+    <!-- ЭКРАН РЕЗУЛЬТАТА -->
+    <div id="result-screen">
+        <div class="result-icon" id="result-icon">🎉</div>
+        <h2 id="result-title" style="color: #1a5276;">Ура!</h2>
+        <p id="result-desc" style="font-size: 1.1em; color: #555;"></p>
+        <button class="btn-restart" onclick="location.reload()">Играть заново</button>
+        <a href="profile.html" class="back-link">&larr; Вернуться в профиль</a>
+    </div>
+
+</div>
+
+<script>
+    // Состояние игры
+    let money = 0;
+    let energy = 100;
+    let hasJob = false;
+    const targetMoney = 4500;
+    let day = 1;
+
+    const storyEl = document.getElementById('story');
+    const actionsEl = document.getElementById('actions');
+    const moneyEl = document.getElementById('money');
+    const energyEl = document.getElementById('energy');
+
+    // Функция обновления интерфейса
+    function updateUI() {
+        moneyEl.innerText = money;
+        energyEl.innerText = energy;
+    }
+
+    // Сценарий 1: Поиск работы
+    function startSearch() {
+        storyEl.innerHTML = "Ты открыл платформу «Мой путь» и нашел вакансию промоутера (раздавать листовки) — 500 ₽ за смену. И еще одну: помощник в кафе — 800 ₽ за смену. Что выберешь?";
+        actionsEl.innerHTML = `
+            <button class="action-btn" onclick="workPromo()">💼 Промоутер (500 ₽ / смена)</button>
+            <button class="action-btn" onclick="workCafe()">☕ Кафе (800 ₽ / смена)</button>
+        `;
+    }
+
+    // Сценарий 2: Промоутер
+    function workPromo() {
+        if (energy < 20) return outOfEnergy();
+        money += 500;
+        energy -= 20;
+        hasJob = true;
+        updateUI();
+        nextDay("Ты раздавал листовки на морозе. Заработал 500 ₽, но сильно устал (Энергия -20%).");
+    }
+
+    // Сценарий 3: Кафе
+    function workCafe() {
+        if (energy < 30) return outOfEnergy();
+        money += 800;
+        energy -= 30;
+        hasJob = true;
+        updateUI();
+        nextDay("Ты помогал на кухне в кафе. Заработал 800 ₽, но набегался (Энергия -30%).");
+    }
+
+    // Переход к следующему дню
+    function nextDay(text) {
+        day++;
+        if (money >= targetMoney) {
+            return showWin();
+        }
+        if (energy <= 0) {
+            return outOfEnergy();
+        }
+
+        storyEl.innerHTML = `День ${day}. ${text}<br><br>Что будешь делать дальше?`;
+        
+        actionsEl.innerHTML = `
+            <button class="action-btn green" onclick="${hasJob ? 'workCafe()' : 'startSearch()'}">${hasJob ? 'Поработать еще смену' : 'Найти подработку'}</button>
+            <button class="action-btn blue" onclick="buyEnergy()">🍔 Перекусить и отдохнуть (+30% энергии, -150 ₽)</button>
+            ${money >= targetMoney ? '<button class="action-btn" onclick="showWin()">🎁 Купить подарки!</button>' : ''}
+        `;
+    }
+
+    // Покупка еды
+    function buyEnergy() {
+        if (money < 150) {
+            storyEl.innerHTML = "У тебя нет денег на еду. Придется идти работать голодным.";
+            setTimeout(nextDay, 2000);
+            return;
+        }
+        money -= 150;
+        energy = Math.min(100, energy + 30);
+        updateUI();
+        storyEl.innerHTML = "Ты вкусно поел и немного отдохнул. Энергия восстановлена!";
+        setTimeout(() => { nextDay("Ты готов к новым свершениям."); }, 2000);
+    }
+
+    // Энергия закончилась
+    function outOfEnergy() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('result-icon').innerText = "😫";
+        document.getElementById('result-title').innerText = "Ты выбился из сил...";
+        document.getElementById('result-title').style.color = "#e74c3c";
+        document.getElementById('result-desc').innerText = "Гоша так много работал, что забыл про отдых и еду. В реальной жизни важно соблюдать баланс, чтобы не перегореть!";
+    }
+
+    // Победа
+    function showWin() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('result-icon').innerText = "🎁";
+        document.getElementById('result-title').innerText = "Подарки куплены!";
+        document.getElementById('result-title').style.color = "#1abc9c";
+        document.getElementById('result-desc').innerHTML = `Гоша заработал <b>${money} ₽</b> и купил маме духи, а сестре — игрушку. Он счастлив! <br><br><i>Вот так, с помощью платформы «Мой путь», можно безопасно и с умом заработать на свою мечту!</i>`;
+    }
+
+    // Инициализация
+    updateUI();
+    startSearch();
+
+</script>
+</body>
+</html>
