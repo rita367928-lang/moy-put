@@ -6,278 +6,331 @@
     <title>Мой путь — Симулятор Гоши</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        .game-container { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; max-width: 500px; width: 90%; text-align: center; border: 2px solid #1a5276; position: relative; overflow: hidden;}
+        .game-container { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; max-width: 500px; width: 95%; text-align: center; border: 2px solid #1a5276; position: relative; overflow: hidden;}
         
-        /* Стили для "картинки" персонажа */
-        .character-img { font-size: 5em; margin-bottom: 10px; line-height: 1; transition: 0.3s; }
-        .character-img.happy { transform: scale(1.1); }
-        .character-img.tired { filter: grayscale(100%); opacity: 0.7; }
+        /* --- АНИМАЦИЯ ПЕРСОНАЖА --- */
+        .character-area { height: 180px; position: relative; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 10px; background: #e8f4f8; border-radius: 12px; overflow: hidden; border-bottom: 3px solid #b0c4de;}
+        
+        /* Пол персонажа */
+        .floor { position: absolute; bottom: 0; width: 100%; height: 20px; background: #bdc3c7; border-radius: 50% 50% 0 0 / 20px 20px 0 0;}
 
-        .header { margin-bottom: 20px; }
-        .header h1 { margin: 0; color: #1a5276; font-size: 1.8em; }
-        
-        /* Полоски прогресса */
-        .progress-container { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
-        .progress-box { flex: 1; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #ddd; text-align: left;}
-        .progress-label { font-size: 0.8em; color: #666; margin-bottom: 5px; font-weight: bold;}
-        .progress-bar-bg { background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; margin-bottom: 5px;}
+        /* Сам Гоша */
+        .gosha { position: relative; width: 60px; height: 100px; margin-bottom: 10px; transition: 0.3s; }
+        .head { width: 50px; height: 50px; background: #f1c27d; border-radius: 50%; position: absolute; top: 0; left: 5px; z-index: 2; transition: 0.3s; }
+        .hair { width: 50px; height: 20px; background: #4a3728; border-radius: 20px 20px 0 0; position: absolute; top: -5px; left: 0;}
+        .eyes { width: 30px; height: 10px; position: absolute; top: 20px; left: 10px; display: flex; justify-content: space-between; }
+        .eye { width: 6px; height: 6px; background: #333; border-radius: 50%; transition: 0.3s;}
+        .mouth { width: 15px; height: 5px; background: #c0392b; border-radius: 5px; position: absolute; bottom: 10px; left: 18px; transition: 0.3s;}
+        .body { width: 50px; height: 45px; background: #3498db; border-radius: 10px; position: absolute; bottom: 0; left: 5px; z-index: 1; transition: 0.3s;}
+        .arm-left, .arm-right { width: 12px; height: 35px; background: #2980b9; border-radius: 6px; position: absolute; top: 10px; transition: 0.3s;}
+        .arm-left { left: -10px; transform-origin: top center;}
+        .arm-right { right: -10px; transform-origin: top center;}
+        .legs { width: 40px; height: 25px; position: absolute; bottom: -20px; left: 10px; display: flex; justify-content: space-between; transition: 0.3s;}
+        .leg { width: 12px; height: 25px; background: #2c3e50; border-radius: 5px;}
+
+        /* Эффекты */
+        .sweat { position: absolute; top: 10px; right: -5px; font-size: 1.5em; opacity: 0; transition: 0.3s;}
+        .hearts { position: absolute; top: -30px; left: 0; width: 100%; font-size: 2em; opacity: 0; transition: 0.3s; pointer-events: none;}
+        .zzz { position: absolute; top: 0; right: -20px; font-size: 1.5em; opacity: 0; font-weight: bold; color: #1a5276; transition: 0.3s;}
+        .burger { position: absolute; top: 45px; right: -15px; font-size: 1.5em; opacity: 0; transition: 0.3s; z-index: 3;}
+
+        /* --- КЛАССЫ АНИМАЦИЙ --- */
+        /* Работа */
+        .anim-work .arm-left { animation: hammer 0.5s infinite alternate; }
+        .anim-work .arm-right { animation: hammer 0.5s infinite alternate-reverse; }
+        .anim-work .legs { animation: walk 0.5s infinite; }
+        @keyframes hammer { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+        @keyframes walk { 0% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 100% { transform: translateX(-5px); } }
+
+        /* Устал */
+        .anim-tired .head { top: 10px; transform: rotate(15deg); }
+        .anim-tired .eye { height: 2px; border-radius: 0; } /* Закрытые глаза */
+        .anim-tired .mouth { width: 20px; border-radius: 0 0 10px 10px; bottom: 15px; left: 15px; } /* Рот дугой вниз */
+        .anim-tired .sweat { opacity: 1; animation: drop 1s infinite; }
+        @keyframes drop { 0% { transform: translateY(0); opacity: 1;} 100% { transform: translateY(10px); opacity: 0;} }
+
+        /* Ест */
+        .anim-eat .burger { opacity: 1; }
+        .anim-eat .arm-right { transform: rotate(-120deg); animation: eat 0.6s infinite alternate; }
+        .anim-eat .mouth { height: 10px; width: 10px; border-radius: 50%; }
+        @keyframes eat { from { transform: rotate(-100deg); } to { transform: rotate(-150deg); } }
+
+        /* Радуется */
+        .anim-happy .gosha { animation: jump 0.5s infinite; }
+        .anim-happy .mouth { width: 20px; height: 10px; border-radius: 0 0 15px 15px; bottom: 5px; left: 15px;}
+        .anim-happy .hearts { opacity: 1; animation: floatUp 2s infinite; }
+        @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1;} 100% { transform: translateY(-40px); opacity: 0;} }
+
+        /* Спит */
+        .anim-sleep .eye { height: 2px; border-radius: 0; }
+        .anim-sleep .zzz { opacity: 1; animation: sleepAnim 2s infinite; }
+        @keyframes sleepAnim { 0% { transform: translate(0, 0); } 100% { transform: translate(20px, -20px); } }
+
+        /* --- ИНТЕРФЕЙС --- */
+        .header h1 { margin: 0 0 10px 0; color: #1a5276; font-size: 1.5em; }
+        .progress-container { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        .progress-box { background: #f8f9fa; padding: 5px 10px; border-radius: 8px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: space-between;}
+        .progress-label { font-size: 0.8em; color: #666; font-weight: bold; width: 80px; text-align: left;}
+        .progress-bar-bg { flex-grow: 1; background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin: 0 10px;}
         .progress-bar-fill { height: 100%; transition: 0.3s; width: 0%; }
         #money-bar { background: #e67e22; }
         #energy-bar { background: #1abc9c; }
-        .stat-val { font-weight: bold; color: #1a5276; font-size: 1.1em;}
+        #mood-bar { background: #3498db; }
+        .stat-val { font-weight: bold; color: #1a5276; font-size: 0.85em; width: 50px; text-align: right;}
 
-        .story-text { font-size: 1.1em; line-height: 1.5; margin-bottom: 25px; min-height: 100px; color: #2c3e50; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #1abc9c;}
-        .story-text b { color: #1abc9c; }
+        .story-text { font-size: 0.95em; line-height: 1.4; margin-bottom: 15px; min-height: 70px; color: #2c3e50; text-align: left; background: #f8f9fa; padding: 12px; border-radius: 8px; border-left: 4px solid #1abc9c;}
 
-        .actions { display: flex; flex-direction: column; gap: 10px; }
-        .action-btn { background: #e67e22; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1em; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: left; display: flex; align-items: center; gap: 10px;}
-        .action-btn:hover { background: #d35400; transform: translateX(5px); }
+        .actions { display: flex; flex-direction: column; gap: 8px; }
+        .action-btn { background: #e67e22; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 0.95em; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: left; display: flex; align-items: center; gap: 10px;}
+        .action-btn:hover { background: #d35400; transform: scale(1.02); }
         .action-btn.green { background: #1abc9c; }
         .action-btn.green:hover { background: #16a085; }
         .action-btn.blue { background: #3498db; }
         .action-btn.blue:hover { background: #2980b9; }
         .action-btn.red { background: #e74c3c; }
-        .action-btn.red:hover { background: #c0392b; }
 
-        /* Экран результата */
-        #result-screen { display: none; animation: fadeIn 0.5s; }
+        #result-screen { display: none; animation: fadeIn 0.5s; padding: 20px;}
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .result-icon { font-size: 4em; margin-bottom: 10px; }
         .btn-restart { background: #1a5276; margin-top: 20px; width: 100%; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer;}
-        .back-link { display: block; margin-top: 20px; color: #7f8c8d; text-decoration: none; font-weight: bold; font-size: 0.9em;}
     </style>
 </head>
 <body>
 
 <div class="game-container">
-    
-    <!-- ЭКРАН ИГРЫ -->
     <div id="game-screen">
-        <div class="header">
-            <h1>👦 Симулятор Гоши</h1>
-        </div>
+        <div class="header"><h1>Симулятор Гоши</h1></div>
 
-        <div class="character-img" id="gosha-img">🙎‍♂️</div>
+        <!-- Зона персонажа -->
+        <div class="character-area">
+            <div class="floor"></div>
+            <div class="gosha" id="gosha">
+                <div class="sweat">💧</div>
+                <div class="hearts">❤️</div>
+                <div class="zzz">Z-z-z</div>
+                <div class="burger">🍔</div>
+                
+                <div class="head">
+                    <div class="hair"></div>
+                    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="mouth"></div>
+                </div>
+                <div class="body">
+                    <div class="arm-left"></div>
+                    <div class="arm-right"></div>
+                </div>
+                <div class="legs"><div class="leg"></div><div class="leg"></div></div>
+            </div>
+        </div>
 
         <div class="progress-container">
             <div class="progress-box">
-                <div class="progress-label">Цель: 4500 ₽</div>
+                <div class="progress-label">💰 Деньги</div>
                 <div class="progress-bar-bg"><div class="progress-bar-fill" id="money-bar"></div></div>
-                <div class="stat-val"><span id="money-val">0</span> ₽</div>
+                <div class="stat-val"><span id="money-val">0</span> / 4500</div>
             </div>
             <div class="progress-box">
-                <div class="progress-label">Энергия</div>
+                <div class="progress-label">⚡ Энергия</div>
                 <div class="progress-bar-bg"><div class="progress-bar-fill" id="energy-bar"></div></div>
                 <div class="stat-val"><span id="energy-val">100</span>%</div>
+            </div>
+            <div class="progress-box">
+                <div class="progress-label">😊 Настроение</div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="mood-bar"></div></div>
+                <div class="stat-val"><span id="mood-val">100</span>%</div>
             </div>
         </div>
 
         <div class="story-text" id="story"></div>
-
         <div class="actions" id="actions"></div>
     </div>
 
-    <!-- ЭКРАН РЕЗУЛЬТАТА -->
     <div id="result-screen">
         <div class="result-icon" id="result-icon">🎉</div>
         <h2 id="result-title" style="color: #1a5276;">Ура!</h2>
-        <p id="result-desc" style="font-size: 1.1em; color: #555;"></p>
+        <p id="result-desc" style="font-size: 1em; color: #555; line-height: 1.5;"></p>
         <button class="btn-restart" onclick="location.reload()">Играть заново</button>
-        <a href="profile.html" class="back-link">&larr; Вернуться в профиль</a>
     </div>
-
 </div>
 
 <script>
-    // Состояние игры
-    let money = 0;
-    let energy = 100;
-    let level = 1;
-    const targetMoney = 4500;
+    let money = 0, energy = 100, mood = 100;
+    let giftsBought = { mom: false, sister: false };
+    const goshaEl = document.getElementById('gosha');
 
-    const storyEl = document.getElementById('story');
-    const actionsEl = document.getElementById('actions');
-    const moneyVal = document.getElementById('money-val');
-    const energyVal = document.getElementById('energy-val');
-    const moneyBar = document.getElementById('money-bar');
-    const energyBar = document.getElementById('energy-bar');
-    const goshaImg = document.getElementById('gosha-img');
+    // Управление анимацией
+    function setAnim(animClass) {
+        goshaEl.className = 'gosha'; // Сброс
+        if (animClass) goshaEl.classList.add(animClass);
+    }
 
-    // Функция обновления интерфейса
     function updateUI() {
-        moneyVal.innerText = money;
-        energyVal.innerText = energy;
+        document.getElementById('money-val').innerText = money;
+        document.getElementById('energy-val').innerText = energy;
+        document.getElementById('mood-val').innerText = mood;
         
-        let moneyPercent = (money / targetMoney) * 100;
-        if (moneyPercent > 100) moneyPercent = 100;
-        moneyBar.style.width = moneyPercent + "%";
+        document.getElementById('money-bar').style.width = Math.min((money / 4500) * 100, 100) + "%";
+        document.getElementById('energy-bar').style.width = Math.max(0, energy) + "%";
+        document.getElementById('mood-bar').style.width = Math.max(0, mood) + "%";
 
-        energyBar.style.width = energy + "%";
-
-        // Меняем эмоцию Гоши
-        if (energy < 30) {
-            goshaImg.classList.add('tired');
-            goshaImg.classList.remove('happy');
-            goshaImg.innerText = "😫";
-        } else if (money >= targetMoney) {
-            goshaImg.classList.add('happy');
-            goshaImg.classList.remove('tired');
-            goshaImg.innerText = "🤩";
-        } else {
-            goshaImg.classList.remove('tired', 'happy');
-            goshaImg.innerText = "🙎‍♂️";
-        }
+        if (energy < 30 || mood < 30) setAnim('anim-tired');
+        else if (giftsBought.mom && giftsBought.sister) setAnim('anim-happy');
+        else setAnim('');
     }
 
-    // Проверка на проигрыш/победу
-    function checkGameState() {
-        if (money >= targetMoney) return showWin();
-        if (energy <= 0) return showLose();
+    function checkState() {
+        if (energy <= 0) return showLose("Выгорание", "Гоша так устал, что заболел. Нужно было больше отдыхать! 😫");
+        if (mood <= 0) return showLose("Грусть", "Гоша потратил все силы на работу и забыл про радости жизни. Настроение на нуле... 😔");
+        if (giftsBought.mom && giftsBought.sister) return showWin();
     }
 
-    // --- УРОВНИ ---
-
-    // Уровень 1: Знакомство
+    // 1. Старт
     function level1() {
-        level = 1;
-        storyEl.innerHTML = "Привет! Я Гоша, мне 15 лет. Скоро 8 Марта, и я хочу купить маме красивые духи (3000 ₽), а сестре — большую мягкую игрушку (1500 ₽). Мне нужно заработать <b>4500 рублей</b>. С чего начнем?";
-        actionsEl.innerHTML = `
-            <button class="action-btn blue" onclick="level2_search()">📱 Открыть платформу «Мой путь»</button>
-        `;
+        setAnim('');
+        document.getElementById('story').innerHTML = "Привет! Я Гоша. Скоро 8 Марта. Мне нужно купить маме духи (3000 ₽) и сестре игрушку (1500 ₽). Всего 4500 ₽. Поможешь мне найти работу и не сойти с ума?";
+        document.getElementById('actions').innerHTML = `<button class="action-btn blue" onclick="level2_search()">📱 Открыть платформу «Мой путь»</button>`;
     }
 
-    // Уровень 2: Поиск работы
+    // 2. Поиск
     function level2_search() {
-        storyEl.innerHTML = "Я открыл приложение и вижу два варианта: раздавать листовки на улице (500 ₽, но там холодно) или помочь в кофейне за прилавком (800 ₽, но нужно простоять всю смену). Что выберем?";
-        actionsEl.innerHTML = `
-            <button class="action-btn" onclick="workPromo()">💼 Раздавать листовки (500 ₽, Энергия -15%)</button>
-            <button class="action-btn green" onclick="workCafe()">☕ Работа в кофейне (800 ₽, Энергия -30%)</button>
+        setAnim('');
+        document.getElementById('story').innerHTML = "На бирже есть две вакансии. Выбирай, где будем зарабатывать первые деньги:";
+        document.getElementById('actions').innerHTML = `
+            <button class="action-btn" onclick="workPromo()">💼 Раздать листовки (+500 ₽, -20 Энергии)</button>
+            <button class="action-btn green" onclick="workCafe()">☕ Смена в кофейне (+800 ₽, -30 Энергии)</button>
         `;
     }
 
+    // Работа
     function workPromo() {
-        money += 500; energy -= 15; updateUI();
-        if (checkGameState()) return;
-        storyEl.innerHTML = "Я постоял на улице, раздал кучу листовок. Заработал 500 рублей, но немного замерз. Вечером мне написал друг и позвал в кино на новый фильм. Пойти?";
-        actionsEl.innerHTML = `
-            <button class="action-btn red" onclick="goToCinema()">🎬 Пойти в кино (-400 ₽, Энергия +20%)</button>
-            <button class="action-btn blue" onclick="stayHome()">🏠 Остаться дома и отдохнуть (Энергия +10%)</button>
-        `;
+        setAnim('anim-work');
+        document.getElementById('story').innerHTML = "Гоша раздает листовки...";
+        document.getElementById('actions').innerHTML = `<button class="action-btn" disabled>Работаем...</button>`;
+        
+        setTimeout(() => {
+            money += 500; energy -= 20; mood -= 10; updateUI(); if(checkState())return;
+            nextDay("Ты постоял на холоде с листовками. Заработал 500 ₽. Что дальше?");
+        }, 1500);
     }
 
     function workCafe() {
-        money += 800; energy -= 30; updateUI();
-        if (checkGameState()) return;
-        storyEl.innerHTML = "Смена в кофейне была тяжелой, но я справился! Заработал 800 рублей. Завтра нужно снова на работу, но сначала надо восстановить силы.";
-        actionsEl.innerHTML = `
-            <button class="action-btn green" onclick="eatBurger()">🍔 Купить бургер и отдохнуть (-200 ₽, Энергия +25%)</button>
-            <button class="action-btn blue" onclick="level3_hardTask()">🚀 Взять срочный заказ (Сложно, но прибыльно)</button>
-        `;
+        setAnim('anim-work');
+        document.getElementById('story').innerHTML = "Гоша моет посуду и носит заказы...";
+        document.getElementById('actions').innerHTML = `<button class="action-btn" disabled>Работаем...</button>`;
+
+        setTimeout(() => {
+            money += 800; energy -= 30; mood -= 15; updateUI(); if(checkState())return;
+            nextDay("Тяжелая смена в кофейне. Заработал 800 ₽.");
+        }, 1500);
     }
 
-    function goToCinema() {
-        money -= 400; energy += 20; updateUI();
-        storyEl.innerHTML = "Я классно провел время с друзьями, посмеялся и отдохнул. Энергия восстановилась! Но деньги ушли. Пора снова зарабатывать. Пойду на биржу труда.";
-        actionsEl.innerHTML = `<button class="action-btn blue" onclick="level3_hardTask()">📈 Найти заказы на завтра</button>`;
-    }
-
-    function stayHome() {
-        energy += 10; updateUI();
-        storyEl.innerHTML = "Я решил сэкономить и остался дома. Выспался, набрался сил. Пора найти подработку на завтра.";
-        actionsEl.innerHTML = `<button class="action-btn blue" onclick="level3_hardTask()">📈 Найти заказы на завтра</button>`;
-    }
-
-    function eatBurger() {
-        if (money < 200) {
-            storyEl.innerHTML = "У меня не хватает денег на еду. Придется идти работать голодным...";
-            actionsEl.innerHTML = `<button class="action-btn" onclick="level3_hardTask()">Идти работать</button>`;
-            return;
+    function nextDay(text) {
+        if(energy < 30 || mood < 30) setAnim('anim-tired'); else setAnim('');
+        document.getElementById('story').innerHTML = text + "<br><br>Чем займемся?";
+        
+        let actionsHtml = "";
+        if (!giftsBought.mom || !giftsBought.sister) {
+            actionsHtml += `<button class="action-btn blue" onclick="openShop()">🛍️ Зайти в магазин подарков</button>`;
         }
-        money -= 200; energy += 25; updateUI();
-        storyEl.innerHTML = "Вкусный бургер вернул мне силы! Теперь я готов к новым свершениям.";
-        actionsEl.innerHTML = `<button class="action-btn blue" onclick="level3_hardTask()">📈 Найти заказы на завтра</button>`;
+        actionsHtml += `<button class="action-btn green" onclick="rest()">🛋️ Отдохнуть дома (+20⚡, +15😊)</button>`;
+        actionsHtml += `<button class="action-btn" onclick="workHarder()">💪 Взять еще смену (+1000 ₽, -30⚡, -20😊)</button>`;
+
+        document.getElementById('actions').innerHTML = actionsHtml;
     }
 
-    // Уровень 3: Сложный выбор
-    function level3_hardTask() {
-        storyEl.innerHTML = "На платформе появился срочный заказ: нужно помочь с оформлением зала к празднику. Платят <b>1500 ₽</b>, но работать придется 8 часов. Рискнем?";
-        actionsEl.innerHTML = `
-            <button class="action-btn green" onclick="doHardTask()">🔥 Взять заказ (1500 ₽, Энергия -50%)</button>
-            <button class="action-btn" onclick="level4_reward()">🛋️ Взять выходной (Энергия +30%, но без денег)</button>
-        `;
+    // Отдых (Сон)
+    function rest() {
+        setAnim('anim-sleep');
+        document.getElementById('story').innerHTML = "Гоша спит и набирается сил...";
+        document.getElementById('actions').innerHTML = `<button class="action-btn green" disabled>Отдыхаем...</button>`;
+
+        setTimeout(() => {
+            energy = Math.min(100, energy + 20); 
+            mood = Math.min(100, mood + 15);
+            updateUI(); if(checkState())return;
+            nextDay("Ты выспался, поел и поиграл в игры. Силы восстановлены!");
+        }, 1500);
     }
 
-    function doHardTask() {
-        money += 1500; energy -= 50; updateUI();
-        if (checkGameState()) return;
-        storyEl.innerHTML = "Уф, это было тяжело! Я очень устал, но заработал 1500 рублей. Осталось совсем немного!";
-        actionsEl.innerHTML = `
-            <button class="action-btn blue" onclick="level4_reward()">Продолжить путь</button>
-        `;
+    // Тяжелая работа
+    function workHarder() {
+        setAnim('anim-work');
+        document.getElementById('story').innerHTML = "Гоша взял срочный заказ и работает изо всех сил...";
+        document.getElementById('actions').innerHTML = `<button class="action-btn" disabled>Работаем...</button>`;
+
+        setTimeout(() => {
+            money += 1000; energy -= 30; mood -= 20; updateUI(); if(checkState())return;
+            nextDay("Ты взял срочный заказ. Деньги капают, но силы на исходе...");
+        }, 1500);
     }
 
-    // Уровень 4: Неожиданная помощь
-    function level4_reward() {
-        storyEl.innerHTML = "Я шел домой и увидел бабушку, которая не могла донести тяжелые сумки. Я помог ей. В благодарность она дала мне <b>300 рублей</b> и конфету!";
-        actionsEl.innerHTML = `
-            <button class="action-btn green" onclick="takeReward()">Взять деньги (Совесть чиста)</button>
-            <button class="action-btn red" onclick="refuseReward()">Отказаться (Помощь — это бесценно)</button>
-        `;
+    // МАГАЗИН (Еда)
+    function openShop() {
+        setAnim('');
+        document.getElementById('story').innerHTML = `У тебя ${money} ₽. Что купим?`;
+        let actionsHtml = "";
+
+        if (!giftsBought.mom) actionsHtml += `<button class="action-btn red" onclick="buyMom()">🌸 Духи для мамы (3000 ₽)</button>`;
+        if (!giftsBought.sister) actionsHtml += `<button class="action-btn red" onclick="buySister()">🧸 Игрушка для сестры (1500 ₽)</button>`;
+        
+        actionsHtml += `<button class="action-btn blue" onclick="nextDay('Ты вышел из магазина.')">⬅️ Выйти из магазина</button>`;
+        document.getElementById('actions').innerHTML = actionsHtml;
     }
 
-    function takeReward() {
-        money += 300; energy += 10; updateUI();
-        storyEl.innerHTML = "Бабушка была очень доброй. Я взял деньги и с новыми силами пошел дальше. Деньги почти собраны!";
-        actionsEl.innerHTML = `<button class="action-btn blue" onclick="level5_final()">Перейти к финалу</button>`;
+    function buyMom() {
+        if (money < 3000) return alert("Не хватает денег на духи! Придется еще поработать.");
+        money -= 3000; giftsBought.mom = true; updateUI(); if(checkState())return;
+        
+        setAnim('anim-happy');
+        document.getElementById('story').innerHTML = "Ура! Гоша купил духи для мамы!";
+        setTimeout(() => openShop(), 1500);
     }
 
-    function refuseReward() {
-        energy += 20; updateUI();
-        storyEl.innerHTML = "Я отказался от денег. Бабушка сказала: 'Спасибо, внучек!', и мне стало так приятно на душе, что усталость как рукой сняло!";
-        actionsEl.innerHTML = `<button class="action-btn blue" onclick="level5_final()">Перейти к финалу</button>`;
+    function buySister() {
+        if (money < 1500) return alert("Не хватает денег на игрушку!");
+        money -= 1500; giftsBought.sister = true; updateUI(); if(checkState())return;
+        
+        setAnim('anim-happy');
+        document.getElementById('story').innerHTML = "Ура! Гоша купил игрушку для сестры!";
+        setTimeout(() => openShop(), 1500);
     }
 
-    // Уровень 5: Финал
-    function level5_final() {
-        if (money < targetMoney) {
-            storyEl.innerHTML = `У меня всего ${money} ₽, а нужно 4500 ₽. Придется сделать еще пару смен!`;
-            actionsEl.innerHTML = `
-                <button class="action-btn green" onclick="overtime()">Работать сверхурочно (Энергия -20%, Деньги +1000 ₽)</button>
-            `;
-        } else {
-            showWin();
-        }
-    }
-
-    function overtime() {
-        money += 1000; energy -= 20; updateUI();
-        if (checkGameState()) return;
-        level5_final();
-    }
-
-    // --- РЕЗУЛЬТАТЫ ---
+    // КОНЦОВКИ
     function showWin() {
-        document.getElementById('game-screen').style.display = 'none';
-        document.getElementById('result-screen').style.display = 'block';
-        document.getElementById('result-icon').innerText = "🎁";
-        document.getElementById('result-title').innerText = "Подарки куплены!";
-        document.getElementById('result-title').style.color = "#1abc9c";
-        document.getElementById('result-desc').innerHTML = `Гоша заработал <b>${money} ₽</b> и купил маме духи, а сестре — игрушку. Он счастлив! <br><br><i>Вот так, с помощью платформы «Мой путь», можно безопасно и с умом заработать на свою мечту!</i>`;
+        setAnim('anim-happy');
+        setTimeout(() => {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('result-icon').innerText = "🎁";
+            document.getElementById('result-title').innerText = "Подарки куплены!";
+            document.getElementById('result-title').style.color = "#1abc9c";
+            
+            let endText = "Ты купил подарки! 8 Марта удалось на славу.";
+            if (energy > 50 && mood > 50) {
+                endText += "<br><br><b>Идеальная концовка!</b> Гоша доволен, полон сил и счастлив. Он доказал, что работа может быть в радость, если правильно распределять время!";
+            } else {
+                endText += "<br><br><b>Грустная концовка.</b> Подарки куплены, но Гоша очень устал и вымотан. В следующий раз нужно больше отдыхать!";
+            }
+            document.getElementById('result-desc').innerHTML = endText;
+        }, 2000);
     }
 
-    function showLose() {
-        document.getElementById('game-screen').style.display = 'none';
-        document.getElementById('result-screen').style.display = 'block';
-        document.getElementById('result-icon').innerText = "😫";
-        document.getElementById('result-title').innerText = "Ты выбился из сил...";
-        document.getElementById('result-title').style.color = "#e74c3c";
-        document.getElementById('result-desc').innerText = "Гоша так много работал, что забыл про отдых и еду. В реальной жизни важно соблюдать баланс, чтобы не перегореть!";
+    function showLose(title, desc) {
+        setAnim('anim-tired');
+        setTimeout(() => {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('result-icon').innerText = "😫";
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-title').style.color = "#e74c3c";
+            document.getElementById('result-desc').innerText = desc;
+        }, 1500);
     }
 
-    // Инициализация
+    // Запуск
     updateUI();
     level1();
-
 </script>
 </body>
 </html>
