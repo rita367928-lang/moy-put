@@ -100,6 +100,13 @@
                 <p style="color: #666; margin: 5px 0;">Возраст: <span id="child-display-age">16</span> лет</p>
             </div>
 
+            <!-- Блок с игрой -->
+            <div style="background: #fff3cd; border: 2px dashed #ffc107; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);">
+                <h3 style="color: #856404; margin-top: 0;">🎮 Попробуй себя в деле!</h3>
+                <p style="color: #665c2a; font-size: 0.95em; margin-bottom: 15px;">Сыграй в симулятор «Мой путь» и помоги Гоше заработать на подарки к 8 марта.</p>
+                <a href="game.html" style="display: inline-block; background: #e67e22; color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1.1em; box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3);">Играть &rarr;</a>
+            </div>
+
             <div class="code-box">
                 <h3>Твой код для родителей</h3>
                 <div class="code-display" id="my-child-code">TC-0000</div>
@@ -154,7 +161,6 @@
         } else if (role === 'parent') {
             showParentProfile();
         } else {
-            // Если не залогинен, показываем выбор роли
             document.getElementById('role-block').classList.remove('hidden');
             document.getElementById('main-page-btn').classList.remove('hidden');
         }
@@ -183,13 +189,12 @@
 
         if (!name || !age) return alert('Заполните все поля!');
         
-        // Генерируем уникальный код TC-XXXX
         const code = "TC-" + Math.floor(1000 + Math.random() * 9000);
 
         localStorage.setItem('userRole', 'child');
         localStorage.setItem('childName', name);
         localStorage.setItem('childAge', age);
-        localStorage.setItem('childCode', code); // Сохраняем код ребенка
+        localStorage.setItem('childCode', code);
 
         showChildProfile();
     }
@@ -220,7 +225,6 @@
         document.getElementById('child-display-age').innerText = age;
         document.getElementById('my-child-code').innerText = code;
 
-        // Загружаем результат теста
         const testResult = localStorage.getItem('userSphere');
         const testBox = document.getElementById('child-test-result');
         if (testResult) {
@@ -229,7 +233,6 @@
             testBox.innerHTML = `Тест еще не пройден. <a href="test.html" style="color:#16a085; font-weight:bold;">Пройти</a>`;
         }
 
-        // Загружаем вузы
         const savedVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
         const vuzBox = document.getElementById('child-saved-vuzs');
         if (savedVuzs.length > 0) {
@@ -257,21 +260,16 @@
         const inputCode = document.getElementById('inputChildCode').value.trim().toUpperCase();
         if (!inputCode) return alert('Введите код ребенка!');
 
-        // Для демонстрации мы симулируем, что ввели правильный код
-        // (В реальности здесь был бы запрос к базе данных)
         if (inputCode.startsWith('TC-')) {
-            // Сохраняем привязку в localStorage родителя
             let children = JSON.parse(localStorage.getItem('parentChildren')) || [];
             
-            // Берем данные, которые подросток сохранил в браузере (симуляция общей базы)
             const childTest = localStorage.getItem('userSphere') || 'Тест не пройден';
             const childVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
 
-            // Проверяем, нет ли уже такого ребенка
             if (!children.some(c => c.code === inputCode)) {
                 children.push({
                     code: inputCode,
-                    name: "Ребенок (" + inputCode + ")", // В реальной БД мы бы подтянули имя
+                    name: "Ребенок (" + inputCode + ")",
                     testResult: childTest,
                     vuzs: childVuzs
                 });
@@ -283,7 +281,7 @@
                 alert('Этот ребенок уже добавлен!');
             }
         } else {
-            alert('Неверный формат кода. Попросите ребенка посмотреть его в профиле (начинается на TC-).');
+            alert('Неверный формат кода (должен начинаться на TC-).');
         }
     }
 
@@ -323,8 +321,6 @@
 
     // --- ВЫХОД ---
     function logout() {
-        // Удаляем только роль, чтобы при следующем входе спросило заново
-        // (Данные детей и вузов оставляем в памяти для демонстрации)
         localStorage.removeItem('userRole');
         location.reload();
     }
