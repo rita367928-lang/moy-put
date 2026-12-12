@@ -11,23 +11,17 @@
         header p { font-size: 1.1em; opacity: 0.9; }
         .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; margin-bottom: 20px; }
-        
-        /* Вкладки */
         .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 20px; }
         .tab-btn { flex: 1; padding: 15px; background: none; border: none; font-size: 1.1em; cursor: pointer; font-weight: bold; color: #7f8c8d; transition: 0.3s; border-bottom: 3px solid transparent; }
         .tab-btn.active { color: #1a5276; border-bottom: 3px solid #1a5276; }
-        
         .tab-content { display: none; animation: fadeIn 0.4s; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* Карточка вуза */
         .vuz-card { border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-bottom: 15px; transition: 0.2s; border-left: 4px solid #1abc9c; }
         .vuz-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateX(5px); }
         .vuz-card h3 { margin: 0 0 5px 0; color: #1a5276; }
         .vuz-card p { margin: 0; color: #555; font-size: 0.95em; }
         .tag { display: inline-block; background: #1abc9c; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8em; margin-top: 10px; font-weight: bold; }
-
         .back-btn { display: block; width: 100%; background: #7f8c8d; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.1em; margin-top: 20px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; box-sizing: border-box; }
         .back-btn:hover { background: #95a5a6; }
     </style>
@@ -41,112 +35,54 @@
 
 <div class="container">
     <div class="card">
-        <!-- Кнопки вкладок -->
         <div class="tabs">
             <button class="tab-btn active" onclick="openTab(event, 'preferences')">Мои предпочтения</button>
             <button class="tab-btn" onclick="openTab(event, 'all')">Все вузы</button>
         </div>
 
-        <!-- Вкладка 1: Предпочтения -->
         <div id="preferences" class="tab-content active">
             <h3 id="sphere-title">Твоя сфера: ...</h3>
             <p style="color: #666; margin-bottom: 20px;">Мы подобрали учебные заведения, которые лучше всего подходят под результаты твоего теста.</p>
-            <div id="recommended-vuzs">
-                <!-- Сюда скрипт вставит вузы -->
-            </div>
+            <div id="recommended-vuzs"></div>
         </div>
 
-        <!-- Вкладка 2: Все вузы (общий список) -->
         <div id="all" class="tab-content">
-            <div class="vuz-card" style="border-left-color: #bdc3c7;">
-                <h3>МГУ им. М.В. Ломоносова</h3>
-                <p>Ведущий классический университет. Факультеты: биологический, ВМК (IT), экономический, психологический, медицинский.</p>
-                <span class="tag" style="background: #bdc3c7;">Разные направления</span>
-            </div>
-            <div class="vuz-card" style="border-left-color: #bdc3c7;">
-                <h3>НИУ ВШЭ (Высшая школа экономики)</h3>
-                <p>Один из лучших вузов по направлениям: экономика, IT, дизайн, психология, менеджмент.</p>
-                <span class="tag" style="background: #bdc3c7;">Разные направления</span>
-            </div>
-            <div class="vuz-card" style="border-left-color: #bdc3c7;">
-                <h3>МГТУ им. Н.Э. Баумана</h3>
-                <p>Главный технический вуз страны. Робототехника, IT, инженерия, космос.</p>
-                <span class="tag" style="background: #bdc3c7;">Техника и IT</span>
-            </div>
+            <div class="vuz-card" style="border-left-color: #bdc3c7;"><h3>МГУ им. М.В. Ломоносова</h3><p>Ведущий классический университет. Разные факультеты.</p><span class="tag" style="background: #bdc3c7;">Разные направления</span></div>
+            <div class="vuz-card" style="border-left-color: #bdc3c7;"><h3>НИУ ВШЭ</h3><p>Один из лучших вузов по экономике, IT и дизайну.</p><span class="tag" style="background: #bdc3c7;">Разные направления</span></div>
+            <div class="vuz-card" style="border-left-color: #bdc3c7;"><h3>МГТУ им. Н.Э. Баумана</h3><p>Главный технический вуз страны.</p><span class="tag" style="background: #bdc3c7;">Техника и IT</span></div>
         </div>
-
         <a href="index.html" class="back-btn">&larr; Вернуться на главную</a>
     </div>
 </div>
 
 <script>
-    // Функция переключения вкладок
     function openTab(evt, tabName) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        
         document.getElementById(tabName).classList.add('active');
         evt.currentTarget.classList.add('active');
     }
 
-    // БАЗА ВУЗОВ
     const vuzsData = {
-        "Биология и Природа 🌿": [
-            { name: "Сеченовский Университет", desc: "Лечебное дело, педиатрия, медицинская биохимия." },
-            { name: "РНИМУ им. Н.И. Пирогова", desc: "Медико-биологический факультет, биология, генетика." },
-            { name: "РГАУ-МСХА имени К.А. Тимирязева", desc: "Ветеринария, зоотехния, агрономия, биотехнологии." },
-            { name: "МГУ (Факультет почвоведения)", desc: "Экология, биология, почвоведение." }
-        ],
-        "IT и Техника ⚙️": [
-            { name: "МФТИ", desc: "Прикладная математика и информатика, физика, IT." },
-            { name: "НИУ ВШЭ (ФКН)", desc: "Факультет компьютерных наук, анализ данных, программирование." },
-            { name: "МГТУ им. Н.Э. Баумана", desc: "Программное обеспечение, робототехника, инженерия." },
-            { name: "ИРНИТУ (или любой политех)", desc: "Информационные системы, автоматизация, техника." }
-        ],
-        "Творчество и Дизайн 🎨": [
-            { name: "Строгановская академия (МГХПА)", desc: "Дизайн, архитектура, монументальное искусство." },
-            { name: "МГУ (Факультет искусств)", desc: "Медиа, искусство, реклама и PR." },
-            { name: "Британская высшая школа дизайна", desc: "Графический дизайн, анимация, фотография." },
-            { name: "РАНХиГС (Факультет дизайна и медиа)", desc: "Медиакоммуникации, веб-дизайн." }
-        ],
-        "Работа с людьми 🤝": [
-            { name: "МГУ (Факультет психологии)", desc: "Клиническая психология, педагогика, социология." },
-            { name: "НИУ ВШЭ (Институт образования)", desc: "Педагогика, управление образованием, HR." },
-            { name: "МГПУ (Московский городской педуниверситет)", desc: "Педагогика, дефектология, психология." },
-            { name: "РГГУ (Факультет психологии)", desc: "Психология личности, консультирование." }
-        ],
-        "Бизнес и Экономика 📈": [
-            { name: "НИУ ВШЭ", desc: "Экономика, маркетинг, менеджмент, бизнес-информатика." },
-            { name: "Финансовый университет", desc: "Финансы, бухгалтерский учет, банковское дело." },
-            { name: "МГИМО", desc: "Международные экономические отношения, менеджмент." },
-            { name: "РАНХиГС", desc: "Экономика, государственное управление, предпринимательство." }
-        ],
-        "Неизвестно": [
-            { name: "Пройди тест!", desc: "Мы пока не знаем твои предпочтения. Пройди тест на главной странице, чтобы получить персональные рекомендации по вузам." }
-        ]
+        "Биология и Природа 🌿": [ { name: "Сеченовский Университет", desc: "Лечебное дело, педиатрия." }, { name: "РНИМУ им. Н.И. Пирогова", desc: "Биология, генетика." }, { name: "РГАУ-МСХА", desc: "Ветеринария, агрономия." } ],
+        "IT и Техника ⚙️": [ { name: "МФТИ", desc: "Прикладная математика и IT." }, { name: "НИУ ВШЭ (ФКН)", desc: "Компьютерные науки." }, { name: "МГТУ им. Баумана", desc: "Робототехника, инженерия." } ],
+        "Творчество и Дизайн 🎨": [ { name: "Строгановская академия", desc: "Дизайн, архитектура." }, { name: "Британская высшая школа дизайна", desc: "Графический дизайн." } ],
+        "Работа с людьми 🤝": [ { name: "МГУ (Факультет психологии)", desc: "Клиническая психология." }, { name: "МГПУ", desc: "Педагогика." } ],
+        "Бизнес и Экономика 📈": [ { name: "НИУ ВШЭ", desc: "Экономика, маркетинг." }, { name: "Финансовый университет", desc: "Финансы." } ],
+        "Неизвестно": [ { name: "Пройди тест!", desc: "Мы пока не знаем твои предпочтения. Пройди тест на главной." } ]
     };
 
-    // Проверяем, проходил ли пользователь тест
-    const userSphere = localStorage.getItem('userSphere') || "Неизвестно";
-    
-    // Меняем заголовок
+    const urlParams = new URLSearchParams(window.location.search);
+    const userSphere = urlParams.get('sphere') || "Неизвестно";
     document.getElementById('sphere-title').innerText = "Твоя сфера: " + userSphere;
 
-    // Генерируем карточки рекомендованных вузов
     const recommendedContainer = document.getElementById('recommended-vuzs');
     const recommendedList = vuzsData[userSphere] || vuzsData["Неизвестно"];
 
     recommendedList.forEach(vuz => {
         const tagHtml = vuz.name === "Пройди тест!" ? '' : `<span class="tag">Рекомендовано</span>`;
-        recommendedContainer.innerHTML += `
-            <div class="vuz-card">
-                <h3>${vuz.name}</h3>
-                <p>${vuz.desc}</p>
-                ${tagHtml}
-            </div>
-        `;
+        recommendedContainer.innerHTML += `<div class="vuz-card"><h3>${vuz.name}</h3><p>${vuz.desc}</p>${tagHtml}</div>`;
     });
 </script>
-
 </body>
 </html>
