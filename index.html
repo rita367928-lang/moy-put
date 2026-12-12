@@ -9,16 +9,31 @@
         header { background: #1a5276; color: white; text-align: center; padding: 50px 20px; }
         header h1 { margin: 0; font-size: 2.8em; letter-spacing: 1px;}
         header p { font-size: 1.2em; opacity: 0.9; margin-top: 10px;}
+        
+        /* Кнопка профиля */
+        .profile-btn { display: inline-block; margin-top: 20px; background: #1abc9c; color: white; padding: 10px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; transition: 0.3s; }
+        .profile-btn:hover { background: #16a085; transform: translateY(-2px);}
+
         .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        /* Блок с ИИ */
+        .ai-section { text-align: center; margin-bottom: 40px; }
+        .ai-btn { display: inline-block; background: #2c3e50; color: white; padding: 18px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 1.2em; box-shadow: 0 6px 15px rgba(44, 62, 80, 0.3); transition: 0.3s; border: 2px solid #34495e;}
+        .ai-btn:hover { background: #34495e; transform: scale(1.05); box-shadow: 0 8px 20px rgba(44, 62, 80, 0.4); }
+
+        /* Карточки модулей */
         .modules { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; flex: 1; min-width: 250px; text-align: center; transition: 0.3s; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; flex: 1; min-width: 250px; text-align: center; transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between;}
         .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
         .card h2 { color: #1a5276; margin-top: 0;}
-        .card p { color: #555; line-height: 1.6; }
+        .card p { color: #555; line-height: 1.6; flex-grow: 1;}
         .card a { display: inline-block; margin-top: 15px; color: #e67e22; text-decoration: none; font-weight: bold; font-size: 1.1em; }
         .card a:hover { text-decoration: underline; }
-        .btn { display: inline-block; background: #e67e22; color: white; padding: 15px 35px; text-decoration: none; border-radius: 8px; font-size: 1.2em; margin-top: 40px; font-weight: bold; transition: 0.3s;}
-        .btn:hover { background: #d35400; transform: scale(1.05); }
+
+        /* Общая кнопка заявки */
+        .main-btn { display: inline-block; background: #e67e22; color: white; padding: 15px 35px; text-decoration: none; border-radius: 8px; font-size: 1.2em; margin-top: 40px; font-weight: bold; transition: 0.3s;}
+        .main-btn:hover { background: #d35400; transform: scale(1.05); }
+        
         footer { text-align: center; padding: 30px; color: #888; font-size: 0.9em; margin-top: 50px; border-top: 1px solid #ddd; }
     </style>
 </head>
@@ -27,31 +42,47 @@
 <header>
     <h1>Мой путь</h1>
     <p>Безопасная подработка, профориентация и образование в одном месте</p>
-    <a href="profile.html" style="display: inline-block; margin-top: 20px; background: #1abc9c; color: white; padding: 10px 25px; text-decoration: none; border-radius: 8px; font-weight: bold;">Мой профиль</a>
+    <a href="profile.html" class="profile-btn">Мой профиль</a>
 </header>
 
 <div class="container">
+    
+    <!-- Блок с ИИ-помощником -->
+    <div class="ai-section">
+        <a href="ai.html" class="ai-btn">🤖 Спросить ИИ-помощника</a>
+    </div>
+
     <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Что умеет наша платформа</h2>
+    
+    <!-- Карточки с модулями -->
     <div class="modules">
         <div class="card">
-            <h2>Работа</h2>
-            <p>Ищи подработки с гибким графиком. Безопасные сделки, защита от мошенников и быстрые выплаты.</p>
+            <div>
+                <h2>Работа</h2>
+                <p>Ищи подработки с гибким графиком. Безопасные сделки, защита от мошенников и быстрые выплаты.</p>
+            </div>
             <a href="work.html">Найти подработку &rarr;</a>
         </div>
+        
         <div class="card">
-            <h2>Профориентация</h2>
-            <p>Пройди бесплатный тест и узнай, какая сфера деятельности подходит тебе больше всего.</p>
+            <div>
+                <h2>Профориентация</h2>
+                <p>Пройди бесплатный тест и узнай, какая сфера деятельности подходит тебе больше всего.</p>
+            </div>
             <a href="test.html" style="color: #e67e22; font-weight: bold;">Пройти тест &rarr;</a>
         </div>
+        
         <div class="card">
-            <h2>Образование</h2>
-            <p>Найди колледж или вуз по своим интересам. Удобный навигатор с проходными баллами и днями открытых дверей.</p>
+            <div>
+                <h2>Образование</h2>
+                <p>Найди колледж или вуз по своим интересам. Удобный навигатор с проходными баллами и станциями метро.</p>
+            </div>
             <a href="vuz.html">Перейти к выбору вуза &rarr;</a>
         </div>
     </div>
 
     <div style="text-align: center;">
-        <a href="mailto:info@moyput.ru" class="btn">Оставить заявку</a>
+        <a href="mailto:info@moyput.ru" class="main-btn">Оставить заявку</a>
     </div>
 </div>
 
