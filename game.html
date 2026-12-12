@@ -1,1 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мой путь — Питомец-Ловец</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; user-select: none; overflow: hidden; touch-action: none;}
+        .game-container { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 15px; max-width: 400px; width: 100%; height: 100vh; max-height: 700px; display: flex; flex-direction: column; box-sizing: border-box; position: relative;}
+        
+        /* ЭКРАН ВЫБОРА */
+        #select-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; gap: 15px;}
+        .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; padding: 0 20px; box-sizing: border-box;}
+        .choice-btn { font-size: 4em; background: #f8f9fa; border: 3px solid #ddd; border-radius: 20px; padding: 15px; cursor: pointer; transition: 0.2s; aspect-ratio: 1; display: flex; justify-content: center; align-items: center;}
+        .choice-btn:hover { transform: scale(1.1); border-color: #e67e22;}
 
+        /* ЭКРАН ВВОДА ИМЕНИ */
+        #name-screen { display: none; flex-direction: column; justify-content: center; align-items: center; height: 100%; gap: 20px; padding: 20px; box-sizing: border-box;}
+        .name-input { width: 100%; padding: 15px; font-size: 1.2em; border: 2px solid #1a5276; border-radius: 10px; text-align: center; box-sizing: border-box; font-family: inherit;}
+        .name-input:focus { outline: none; border-color: #e67e22; box-shadow: 0 0 10px rgba(230, 126, 34, 0.3);}
+        .btn-save { background: #1abc9c; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 1.2em; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s;}
+        .btn-save:hover { background: #16a085; }
+
+        /* ИНТЕРФЕЙС ИГРЫ */
+        #play-screen { display: none; flex-direction: column; height: 100%; width: 100%;}
+        
+        /* Верхняя панель */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #1a5276; color: white; border-radius: 10px; font-weight: bold; font-size: 1em; margin-bottom: 10px; z-index: 10; transition: background 0.3s;}
+        .top-bar.combo-active { background: #e67e22; box-shadow: 0 0 15px #e67e22; }
+        
+        .pet-info { display: flex; flex-direction: column;}
+        .pet-name-display { font-size: 0.8em; color: #bdc3c7; margin-top: 2px; }
+        .top-bar.combo-active .pet-name-display { color: #fff; }
+
+        /* Комбо счетчик */
+        .combo-display { font-size: 1.1em; color: #f1c40f; font-weight: bold; text-shadow: 0 0 10px #f1c40f; display: none; animation: pulse 0.5s infinite alternate; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+        /* Игровое поле */
+        .playground { position: relative; flex-grow: 1; background: #e0f7fa; border-radius: 15px; overflow: hidden; border: 4px solid #b2ebf2; box-shadow: inset 0 0 20px rgba(0,0,0,0.1); transition: border-color 0.3s;}
+        .playground.combo-fire { border-color: #e67e22; box-shadow: inset 0 0 30px rgba(230, 126, 34, 0.3); }
+        
+        /* Земля */
+        .floor { position: absolute; bottom: 0; width: 100%; height: 20px; background: #8bc34a; z-index: 1;}
+
+        /* Питомец */
+        .pet { font-size: 4em; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); transition: left 0.1s linear; z-index: 10; cursor: grab;}
+        
+        /* Падающие объекты */
+        .falling-item { position: absolute; font-size: 2.5em; z-index: 5; transition: top 0.1s linear; }
+        
+        /* Очки и жизни */
+        .lives { display: flex; gap: 5px; font-size: 1.2em;}
+
+        /* Экран проигрыша */
+        #gameover-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(231, 76, 60, 0.95); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 20px; box-sizing: border-box;}
+        .btn-restart { background: white; color: #e74c3c; padding: 15px 30px; border: none; border-radius: 10px; font-weight: bold; font-size: 1.2em; cursor: pointer; margin-top: 20px;}
+
+        .controls-hint { text-align: center; font-size: 0.9em; color: #666; margin-top: 10px; animation: fadeOut 5s forwards;}
+        @keyframes fadeOut { 0% {opacity: 1;} 80% {opacity: 1;} 100% {opacity: 0;} }
+
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    
+    <!-- ЭКРАН 1: ВЫБОР -->
+    <div id="select-screen">
+        <h2 style="color: #1a5276; margin-bottom: 0; text-align: center;">Кто будет ловить?</h2>
+        <div class="choice-grid">
+            <button class="choice-btn" onclick="selectPet('🐶', 'Собака', '🍗')">🐶</button>
+            <button class="choice-btn" onclick="selectPet('🐱', 'Кот', '🫐')">🐱</button>
+            <button class="choice-btn" onclick="selectPet('🐰', 'Кролик', '🥬')">🐰</button>
+            <button class="choice-btn" onclick="selectPet('🐵', 'Обезьянка', '🍌')">🐵</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ВВОД ИМЕНИ -->
+    <div id="name-screen">
+        <div style="font-size: 5em;" id="preview-pet">🐶</div>
+        <h2 style="color: #1a5276; margin: 0; text-align: center;">Как зовут твоего друга?</h2>
+        <input type="text" id="pet-name-input" class="name-input" placeholder="Например: Шарик" maxlength="15">
+        <button class="btn-save" onclick="startGame()">Начать игру! 🚀</button>
+    </div>
+
+    <!-- ЭКРАН 3: ИГРА -->
+    <div id="play-screen">
+        <div class="top-bar" id="top-bar">
+            <div class="pet-info">
+                <div>💰 Очки: <span id="score">0</span></div>
+                <div class="pet-name-display" id="display-pet-name">Питомец</div>
+            </div>
+            <div class="combo-display" id="combo-display">🔥 COMBO x2</div>
+            <span class="lives" id="lives-display">❤️❤️❤️</span>
+        </div>
+
+        <div class="playground" id="playground">
+            <div class="floor"></div>
+            <div class="pet" id="pet">🐶</div>
+        </div>
+        
+        <div class="controls-hint">Двигай питомца пальцем, лови вкусняшки и уворачивайся от бомб!</div>
+    </div>
+
+    <!-- ЭКРАН ПРОИГРЫША -->
+    <div id="gameover-screen">
+        <div style="font-size: 4em;">😵</div>
+        <h2 id="gameover-title">Игра окончена!</h2>
+        <p style="font-size: 1.1em;">Твой результат: <b id="final-score">0</b> очков</p>
+        <p id="max-combo-text" style="font-size: 0.9em; opacity: 0.8;"></p>
+        <button class="btn-restart" onclick="location.reload()">Попробовать снова</button>
+    </div>
+
+</div>
+
+<script>
+    // Элементы
+    const playground = document.getElementById('playground');
+    const pet = document.getElementById('pet');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives-display');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const topBar = document.getElementById('top-bar');
+    const comboDisplay = document.getElementById('combo-display');
+
+    // Состояние игры
+    let score = 0;
+    let lives = 3;
+    let isPlaying = false;
+    let gameSpeed = 2000; 
+    let spawnRate = 1000; 
+    let gameLoopInterval, spawnInterval;
+    
+    // Данные питомца
+    let petX = 50; 
+    let currentPetType = '🐶';
+    let currentPetName = 'Друг';
+    let currentTreat = '🍗';
+
+    // Логика комбо
+    let comboCount = 0;
+    let maxCombo = 0;
+
+    function updateCombo(isHit) {
+        if (isHit) {
+            comboCount++;
+            if (comboCount > maxCombo) maxCombo = comboCount;
+            
+            if (comboCount >= 3) {
+                topBar.classList.add('combo-active');
+                playground.classList.add('combo-fire');
+                comboDisplay.style.display = 'block';
+                comboDisplay.innerText = "🔥 COMBO x" + (comboCount >= 6 ? "3" : "2");
+            }
+        } else {
+            comboCount = 0;
+            topBar.classList.remove('combo-active');
+            playground.classList.remove('combo-fire');
+            comboDisplay.style.display = 'none';
+        }
+    }
+
+    function selectPet(type, name, treat) {
+        currentPetType = type;
+        currentTreat = treat;
+        document.getElementById('preview-pet').innerText = type;
+        document.getElementById('select-screen').style.display = 'none';
+        document.getElementById('name-screen').style.display = 'flex';
+    }
+
+    function startGame() {
+        let inputName = document.getElementById('pet-name-input').value.trim();
+        if (inputName === "") inputName = "Друг"; 
+        currentPetName = inputName;
+
+        pet.innerText = currentPetType;
+        document.getElementById('display-pet-name').innerText = currentPetName;
+        document.getElementById('gameover-title').innerText = currentPetName + " проиграл!";
+        
+        document.getElementById('name-screen').style.display = 'none';
+        document.getElementById('play-screen').style.display = 'flex';
+        
+        isPlaying = true;
+        score = 0;
+        lives = 3;
+        comboCount = 0;
+        maxCombo = 0;
+        petX = 50;
+        pet.style.left = petX + '%';
+        updateUI();
+
+        clearInterval(spawnInterval);
+        spawnInterval = setInterval(spawnItem, spawnRate);
+        gameLoopInterval = setInterval(gameTick, 100); 
+
+        let speedUpInterval = setInterval(() => {
+            if (!isPlaying) { clearInterval(speedUpInterval); return; }
+            if (gameSpeed > 800) gameSpeed -= 100;
+            if (spawnRate > 400) {
+                spawnRate -= 50;
+                clearInterval(spawnInterval);
+                spawnInterval = setInterval(spawnItem, spawnRate);
+            }
+        }, 10000); 
+    }
+
+    function movePet(clientX) {
+        if (!isPlaying) return;
+        const rect = playground.getBoundingClientRect();
+        let x = clientX - rect.left;
+        let percent = (x / rect.width) * 100;
+        
+        if (percent < 10) percent = 10;
+        if (percent > 90) percent = 90;
+        
+        petX = percent;
+        pet.style.left = petX + '%';
+    }
+
+    playground.addEventListener('mousemove', (e) => movePet(e.clientX));
+    playground.addEventListener('touchmove', (e) => {
+        e.preventDefault(); 
+        movePet(e.touches[0].clientX);
+    }, {passive: false});
+
+    let fallingItems = [];
+
+    function spawnItem() {
+        if (!isPlaying) return;
+        const item = document.createElement('div');
+        item.className = 'falling-item';
+        
+        const rand = Math.random();
+        let type = 'food';
+        
+        if (rand > 0.9) { type = 'heart'; item.innerText = '❤️'; } 
+        else if (rand > 0.7) { type = 'bomb'; item.innerText = '💣'; } 
+        else { item.innerText = currentTreat; }
+
+        const startX = Math.random() * 80 + 10;
+        item.style.left = startX + '%';
+        item.style.top = '-50px';
+        playground.appendChild(item);
+        
+        const itemData = {
+            el: item, type: type, x: startX, y: -50, 
+            speed: (playground.clientHeight + 50) / (gameSpeed / 100) 
+        };
+        fallingItems.push(itemData);
+    }
+
+    function gameTick() {
+        if (!isPlaying) return;
+        const petRect = pet.getBoundingClientRect();
+        const playRect = playground.getBoundingClientRect();
+
+        for (let i = fallingItems.length - 1; i >= 0; i--) {
+            let item = fallingItems[i];
+            item.y += item.speed;
+            item.el.style.top = item.y + 'px';
+
+            let itemX_px = (item.x / 100) * playRect.width;
+            let petCenterX = petRect.left - playRect.left + petRect.width / 2;
+            
+            if (item.y > playRect.height - 80 && item.y < playRect.height - 20) {
+                if (Math.abs(itemX_px - petCenterX) < (petRect.width / 2 + 20)) {
+                    item.el.remove();
+                    fallingItems.splice(i, 1);
+                    
+                    if (item.type === 'food') { 
+                        let points = 10;
+                        if (comboCount >= 6) points = 30; 
+                        else if (comboCount >= 3) points = 20; 
+                        
+                        score += points; 
+                        showEffect('+' + points, itemX_px); 
+                        updateCombo(true);
+                    } 
+                    else if (item.type === 'heart') { 
+                        if (lives < 3) lives++; 
+                        showEffect('+1 ❤️', itemX_px); 
+                        updateCombo(true);
+                    } 
+                    else if (item.type === 'bomb') { 
+                        lives--; 
+                        showEffect('БУМ!', itemX_px); 
+                        updateCombo(false); 
+                    }
+                    updateUI();
+                    continue;
+                }
+            }
+
+            if (item.y > playRect.height) {
+                item.el.remove();
+                fallingItems.splice(i, 1);
+                if (item.type === 'food') {
+                    updateCombo(false);
+                }
+            }
+        }
+
+        if (lives <= 0 && isPlaying) gameOver();
+    }
+
+    function updateUI() {
+        scoreEl.innerText = score;
+        livesEl.innerText = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+    }
+
+    function showEffect(text, x) {
+        const el = document.createElement('div');
+        el.className = 'falling-item';
+        el.innerText = text;
+        el.style.left = x + 'px';
+        el.style.top = '60%';
+        el.style.fontSize = '1.2em';
+        el.style.fontWeight = 'bold';
+        el.style.color = text === 'БУМ!' ? 'red' : '#1a5276';
+        el.style.animation = 'floatUp 1s forwards';
+        playground.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+    }
+
+    function gameOver() {
+        isPlaying = false;
+        clearInterval(spawnInterval);
+        clearInterval(gameLoopInterval);
+        fallingItems.forEach(item => item.el.remove());
+        fallingItems = [];
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('max-combo-text').innerText = `Максимальное комбо: ${maxCombo} подряд!`;
+        gameoverScreen.style.display = 'flex';
+    }
+</script>
+</body>
+</html>
