@@ -102,6 +102,9 @@
         }
 
         const results = { 1: { name: "Биология и Природа 🌿" }, 2: { name: "IT и Техника ⚙️" }, 3: { name: "Творчество и Дизайн 🎨" }, 4: { name: "Работа с людьми 🤝" }, 5: { name: "Бизнес и Экономика 📈" } };
+        
+        // Сохраняем результат в память браузера и переходим
+        localStorage.setItem('userSphere', results[maxType].name);
         window.location.href = "vuz.html?sphere=" + encodeURIComponent(results[maxType].name);
     }
 </script>
