@@ -11,25 +11,20 @@
         header p { font-size: 1.1em; opacity: 0.9; }
         .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; margin-bottom: 20px; }
-        
-        /* Вкладки */
         .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 20px; }
         .tab-btn { flex: 1; padding: 15px; background: none; border: none; font-size: 1.1em; cursor: pointer; font-weight: bold; color: #7f8c8d; transition: 0.3s; border-bottom: 3px solid transparent; }
         .tab-btn.active { color: #1a5276; border-bottom: 3px solid #1a5276; }
         .tab-content { display: none; animation: fadeIn 0.4s; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* Карточка вуза */
+        
         .vuz-card { border: 1px solid #eee; border-radius: 12px; margin-bottom: 20px; overflow: hidden; cursor: pointer; transition: 0.3s; background: white; }
         .vuz-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.12); transform: translateY(-3px); }
         .vuz-img { width: 100%; height: 180px; object-fit: cover; background: #ddd;}
         .vuz-info { padding: 20px; }
         .vuz-info h3 { margin: 0 0 10px 0; color: #1a5276; font-size: 1.3em; }
         .vuz-info p { margin: 0; color: #555; font-size: 0.95em; }
-        .tag { display: inline-block; background: #e8f8f5; color: #16a085; padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; margin-top: 10px;}
         
-        /* Модальное окно (подробнее о вузе) */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; overflow-y: auto; padding: 20px;}
         .modal-content { background: white; border-radius: 12px; max-width: 600px; width: 100%; position: relative; animation: slideUp 0.3s ease-out; }
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -38,13 +33,12 @@
         .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: white; background: rgba(0,0,0,0.5); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
         .close-btn:hover { background: rgba(0,0,0,0.8); }
         
-        /* Таблица специальностей */
         .spec-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         .spec-table th, .spec-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
         .spec-table th { background: #f8f9fa; font-weight: bold; color: #1a5276; }
-        .spec-table tr:last-child td { border-bottom: none; }
         .score { font-weight: bold; color: #e67e22; font-size: 1.1em;}
-
+        .save-btn { display: block; width: 100%; background: #1abc9c; color: white; padding: 12px; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.3s;}
+        .save-btn:hover { background: #16a085; }
         .back-btn { display: block; width: 100%; background: #7f8c8d; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.1em; margin-top: 20px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; box-sizing: border-box; }
         .back-btn:hover { background: #95a5a6; }
     </style>
@@ -62,22 +56,19 @@
             <button class="tab-btn active" onclick="openTab(event, 'preferences')">Мои предпочтения</button>
             <button class="tab-btn" onclick="openTab(event, 'all')">Все вузы</button>
         </div>
-
         <div id="preferences" class="tab-content active">
             <h3 id="sphere-title">Твоя сфера: ...</h3>
-            <p style="color: #666; margin-bottom: 20px;">Мы подобрали учебные заведения, которые лучше всего подходят под результаты твоего теста. Нажми на карточку, чтобы узнать подробнее.</p>
+            <p style="color: #666; margin-bottom: 20px;">Мы подобрали учебные заведения под твой тест.</p>
             <div id="recommended-vuzs"></div>
         </div>
-
         <div id="all" class="tab-content">
             <div id="all-vuzs"></div>
         </div>
-
         <a href="index.html" class="back-btn">&larr; Вернуться на главную</a>
     </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПРОСМОТРА ВУЗА -->
+<!-- МОДАЛЬНОЕ ОКНО -->
 <div id="vuzModal" class="modal-overlay">
     <div class="modal-content">
         <button class="close-btn" onclick="closeModal()">&times;</button>
@@ -85,19 +76,12 @@
         <div class="modal-body">
             <h2 id="modal-title" style="color: #1a5276; margin-top: 0;">Название вуза</h2>
             <p id="modal-desc" style="color: #666; margin-bottom: 20px;">Описание...</p>
-            
-            <h4 style="color: #1a5276; margin-bottom: 10px;">Популярные специальности и проходные баллы (бюджет):</h4>
+            <h4 style="color: #1a5276; margin-bottom: 10px;">Специальности и проходные баллы:</h4>
             <table class="spec-table">
-                <thead>
-                    <tr>
-                        <th>Направление</th>
-                        <th>Баллы (ЕГЭ)</th>
-                    </tr>
-                </thead>
-                <tbody id="spec-list">
-                    <!-- Сюда скрипт вставит специальности -->
-                </tbody>
+                <thead><tr><th>Направление</th><th>Баллы (ЕГЭ)</th></tr></thead>
+                <tbody id="spec-list"></tbody>
             </table>
+            <button id="save-vuz-btn" class="save-btn" onclick="saveCurrentVuz()">Сохранить в профиль ⭐</button>
         </div>
     </div>
 </div>
@@ -110,158 +94,78 @@
         evt.currentTarget.classList.add('active');
     }
 
-    // --- БАЗА ДАННЫХ ВУЗОВ (С фотографиями и баллами) ---
-    // Фотографии взяты с бесплатного фотостока (Unsplash) для демонстрации
     const vuzsData = {
         "Биология и Природа 🌿": [
-            { 
-                id: "sechenov",
-                name: "Сеченовский Университет", 
-                desc: "Первый МГМУ им. И.М. Сеченова. Главный медицинский вуз страны.", 
-                img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Лечебное дело", score: "280+" }, { name: "Педиатрия", score: "270+" }, { name: "Медицинская биохимия", score: "260+" } ]
-            },
-            { 
-                id: "timiryazev",
-                name: "РГАУ-МСХА им. Тимирязева", 
-                desc: "Ведущий аграрный университет. Биотехнологии, ветеринария, экология.", 
-                img: "https://images.unsplash.com/photo-1599818817942-5f6c5c4b7d5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Ветеринария", score: "240+" }, { name: "Агрономия", score: "190+" }, { name: "Биотехнология", score: "230+" } ]
-            }
+            { id: "sechenov", name: "Сеченовский Университет", desc: "Первый МГМУ им. И.М. Сеченова.", img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Лечебное дело", score: "280+" }, { name: "Педиатрия", score: "270+" } ] },
+            { id: "timiryazev", name: "РГАУ-МСХА им. Тимирязева", desc: "Ведущий аграрный университет.", img: "https://images.unsplash.com/photo-1599818817942-5f6c5c4b7d5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Ветеринария", score: "240+" }, { name: "Агрономия", score: "190+" } ] }
         ],
         "IT и Техника ⚙️": [
-            { 
-                id: "mfti",
-                name: "МФТИ", 
-                desc: "Московский физико-технический институт. Лучший вуз для IT и физики.", 
-                img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Прикладная математика и информатика", score: "310+" }, { name: "Информатика и вычислительная техника", score: "300+" }, { name: "Физика", score: "290+" } ]
-            },
-            { 
-                id: "hse_it",
-                name: "НИУ ВШЭ (ФКН)", 
-                desc: "Факультет компьютерных наук Высшей школы экономики.", 
-                img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Программная инженерия", score: "295+" }, { name: "Прикладная математика и информатика", score: "290+" }, { name: "Анализ данных", score: "285+" } ]
-            }
+            { id: "mfti", name: "МФТИ", desc: "Лучший вуз для IT и физики.", img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Прикладная математика и информатика", score: "310+" }, { name: "Информатика и вычислительная техника", score: "300+" } ] },
+            { id: "hse_it", name: "НИУ ВШЭ (ФКН)", desc: "Факультет компьютерных наук.", img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Программная инженерия", score: "295+" }, { name: "Анализ данных", score: "285+" } ] }
         ],
         "Творчество и Дизайн 🎨": [
-            { 
-                id: "stroganov",
-                name: "Строгановская академия", 
-                desc: "МГХПА им. С.Г. Строганова. Легендарная школа дизайна и архитектуры.", 
-                img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Дизайн", score: "Творческий экзамен + 250" }, { name: "Архитектура", score: "Творческий экзамен + 260" }, { name: "Графика", score: "Творческий экзамен + 240" } ]
-            }
+            { id: "stroganov", name: "Строгановская академия", desc: "Легендарная школа дизайна.", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Дизайн", score: "Творческий + 250" }, { name: "Архитектура", score: "Творческий + 260" } ] }
         ],
         "Работа с людьми 🤝": [
-            { 
-                id: "msu_psy",
-                name: "МГУ (Факультет психологии)", 
-                desc: "Главный психологический факультет страны.", 
-                img: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Психология", score: "280+" }, { name: "Клиническая психология", score: "290+" }, { name: "Педагогика", score: "250+" } ]
-            }
+            { id: "msu_psy", name: "МГУ (Факультет психологии)", desc: "Главный психологический факультет.", img: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Психология", score: "280+" }, { name: "Клиническая психология", score: "290+" } ] }
         ],
         "Бизнес и Экономика 📈": [
-            { 
-                id: "hse_ec",
-                name: "НИУ ВШЭ", 
-                desc: "Высшая школа экономики. Флагман экономического образования.", 
-                img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Экономика", score: "290+" }, { name: "Менеджмент", score: "280+" }, { name: "Маркетинг", score: "275+" } ]
-            },
-            { 
-                id: "fa",
-                name: "Финансовый университет", 
-                desc: "Один из старейших и самых престижных финансовых вузов.", 
-                img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: [ { name: "Финансы и кредит", score: "260+" }, { name: "Бухгалтерский учет", score: "250+" }, { name: "Банковское дело", score: "255+" } ]
-            }
+            { id: "hse_ec", name: "НИУ ВШЭ", desc: "Флагман экономического образования.", img: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Экономика", score: "290+" }, { name: "Менеджмент", score: "280+" } ] },
+            { id: "fa", name: "Финансовый университет", desc: "Престижный финансовый вуз.", img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [ { name: "Финансы и кредит", score: "260+" }, { name: "Бухгалтерский учет", score: "250+" } ] }
         ],
-        "Неизвестно": [
-            { 
-                id: "unknown",
-                name: "Пройди тест!", 
-                desc: "Мы пока не знаем твои предпочтения. Пройди тест на главной странице, чтобы получить персональные рекомендации.", 
-                img: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                specs: []
-            }
-        ]
+        "Неизвестно": [ { id: "unknown", name: "Пройди тест!", desc: "Пройди тест, чтобы получить рекомендации.", img: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", specs: [] } ]
     };
 
-    // Функция для отрисовки карточки
+    let currentVuzData = null;
+
     function createVuzCard(vuz) {
-        return `
-            <div class="vuz-card" onclick="openVuz('${vuz.id}')">
-                <img src="${vuz.img}" class="vuz-img" alt="${vuz.name}">
-                <div class="vuz-info">
-                    <h3>${vuz.name}</h3>
-                    <p>${vuz.desc}</p>
-                </div>
-            </div>
-        `;
+        return `<div class="vuz-card" onclick="openVuz('${vuz.id}')"><img src="${vuz.img}" class="vuz-img"><div class="vuz-info"><h3>${vuz.name}</h3><p>${vuz.desc}</p></div></div>`;
     }
 
-    // 1. Заполняем вкладку "Мои предпочтения"
     const urlParams = new URLSearchParams(window.location.search);
     const userSphere = urlParams.get('sphere') || "Неизвестно";
     document.getElementById('sphere-title').innerText = "Твоя сфера: " + userSphere;
 
-    const recommendedContainer = document.getElementById('recommended-vuzs');
     const recommendedList = vuzsData[userSphere] || vuzsData["Неизвестно"];
-    recommendedList.forEach(vuz => {
-        recommendedContainer.innerHTML += createVuzCard(vuz);
-    });
+    recommendedList.forEach(vuz => { document.getElementById('recommended-vuzs').innerHTML += createVuzCard(vuz); });
 
-    // 2. Заполняем вкладку "Все вузы" (собираем все уникальные вузы)
-    const allVuzsContainer = document.getElementById('all-vuzs');
     let allVuzs = [];
-    for (let key in vuzsData) {
-        if (key !== "Неизвестно") {
-            allVuzs = allVuzs.concat(vuzsData[key]);
-        }
-    }
-    allVuzs.forEach(vuz => {
-        allVuzsContainer.innerHTML += createVuzCard(vuz);
-    });
+    for (let key in vuzsData) { if (key !== "Неизвестно") allVuzs = allVuzs.concat(vuzsData[key]); }
+    allVuzs.forEach(vuz => { document.getElementById('all-vuzs').innerHTML += createVuzCard(vuz); });
 
-    // 3. Логика модального окна
     function openVuz(vuzId) {
-        // Ищем вуз по ID во всей базе
         let foundVuz = null;
-        for (let key in vuzsData) {
-            let v = vuzsData[key].find(item => item.id === vuzId);
-            if (v) { foundVuz = v; break; }
-        }
-
+        for (let key in vuzsData) { let v = vuzsData[key].find(item => item.id === vuzId); if (v) { foundVuz = v; break; } }
         if (!foundVuz) return;
 
+        currentVuzData = foundVuz;
         document.getElementById('modal-img').src = foundVuz.img;
         document.getElementById('modal-title').innerText = foundVuz.name;
         document.getElementById('modal-desc').innerText = foundVuz.desc;
 
         const specList = document.getElementById('spec-list');
-        specList.innerHTML = ''; // Очищаем старые данные
-
+        specList.innerHTML = '';
         if (foundVuz.specs.length > 0) {
-            foundVuz.specs.forEach(spec => {
-                specList.innerHTML += `
-                    <tr>
-                        <td>${spec.name}</td>
-                        <td><span class="score">${spec.score}</span></td>
-                    </tr>
-                `;
-            });
+            foundVuz.specs.forEach(spec => { specList.innerHTML += `<tr><td>${spec.name}</td><td><span class="score">${spec.score}</span></td></tr>`; });
         } else {
-            specList.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#888;">Информация о специальностях отсутствует</td></tr>';
+            specList.innerHTML = '<tr><td colspan="2" style="text-align:center;">Нет данных</td></tr>';
         }
-
         document.getElementById('vuzModal').style.display = 'flex';
     }
 
-    function closeModal() {
-        document.getElementById('vuzModal').style.display = 'none';
+    function closeModal() { document.getElementById('vuzModal').style.display = 'none'; }
+
+    function saveCurrentVuz() {
+        if (!currentVuzData) return;
+        let savedVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
+        if (!savedVuzs.some(v => v.name === currentVuzData.name)) {
+            savedVuzs.push({ name: currentVuzData.name, desc: currentVuzData.desc });
+            localStorage.setItem('savedVuzs', JSON.stringify(savedVuzs));
+            alert('Вуз успешно добавлен в профиль! ⭐');
+            closeModal();
+        } else {
+            alert('Этот вуз уже есть в твоем профиле!');
+        }
     }
 </script>
 </body>
