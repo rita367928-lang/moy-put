@@ -7,34 +7,93 @@
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; }
         header { background: #1a5276; color: white; text-align: center; padding: 40px 20px; }
-        header h1 { margin: 0; font-size: 2.5em; }
+        header h1 { margin: 0; font-size: 2.2em; }
         header p { font-size: 1.1em; opacity: 0.9; }
         .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; margin-bottom: 20px; }
-        .question { font-size: 1.2em; margin-bottom: 15px; font-weight: bold;}
-        label { display: block; margin: 10px 0; font-size: 1.1em; cursor: pointer; padding: 10px; border-radius: 8px; border: 1px solid #ddd;}
-        label:hover { background-color: #f0f0f0; }
-        input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
-        .btn { display: block; width: 100%; background: #e67e22; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.2em; margin-top: 20px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; box-sizing: border-box;}
+        
+        .question-block { margin-bottom: 35px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .question-block:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+        
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .question { font-size: 1.1em; font-weight: bold; line-height: 1.4; padding-right: 10px;}
+        
+        /* Стиль для отображения текущей цифры */
+        .value-display { font-size: 1.2em; font-weight: bold; color: #1a5276; background: #e8f8f5; padding: 5px 12px; border-radius: 8px; min-width: 25px; text-align: center;}
+        
+        /* --- СТИЛИ ДЛЯ ПОЛЗУНКА --- */
+        .slider-container { position: relative; padding: 10px 0; }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            outline: none;
+        }
+        
+        /* Дорожка ползунка */
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%; height: 12px; cursor: pointer;
+            background: #e2e8f0; border-radius: 10px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        /* Кружок ползунка */
+        input[type="range"]::-webkit-slider-thumb {
+            height: 26px; width: 26px; border-radius: 50%;
+            background: #ffffff; cursor: pointer; -webkit-appearance: none;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2), 0 0 0 2px #1a5276;
+            transition: transform 0.1s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        
+        /* Для Firefox */
+        input[type="range"]::-moz-range-track {
+            width: 100%; height: 12px; cursor: pointer;
+            background: #e2e8f0; border-radius: 10px;
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 24px; width: 24px; border-radius: 50%;
+            background: #ffffff; cursor: pointer; border: 2px solid #1a5276;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .slider-labels { display: flex; justify-content: space-between; font-size: 0.85em; color: #888; margin-top: 8px; padding: 0 5px; }
+        
+        /* Кнопки */
+        .btn { display: block; width: 100%; background: #e67e22; color: white; padding: 15px; border: none; border-radius: 8px; font-size: 1.2em; margin-top: 20px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; box-sizing: border-box; transition: 0.3s;}
         .btn:hover { background: #d35400; }
-        .back-btn { background: #7f8c8d; margin-top: 10px; font-size: 1em; padding: 10px;}
+        .back-btn { background: #7f8c8d; margin-top: 10px; font-size: 1em; padding: 12px;}
         .back-btn:hover { background: #95a5a6; }
-        #result { display: none; text-align: center; padding: 20px; background: #e8f8f5; border: 2px solid #1abc9c; border-radius: 12px; margin-top: 20px;}
-        #result h2 { color: #16a085; }
+        
+        /* Результат */
+        #result { display: none; text-align: center; padding: 20px; background: #e8f8f5; border: 2px solid #1abc9c; border-radius: 12px; margin-top: 20px; animation: fadeIn 0.6s ease-out;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #result h2 { color: #16a085; font-size: 1.6em; margin-bottom: 10px;}
+        #result-text { font-size: 1.5em; color: #d35400; margin: 15px 0; font-weight: bold;}
+        
         footer { text-align: center; padding: 20px; color: #888; font-size: 0.9em; margin-top: 40px; }
+        
+        @media (max-width: 500px) {
+            .card { padding: 20px; }
+            header h1 { font-size: 1.8em; }
+            .question { font-size: 1em; }
+        }
     </style>
 </head>
 <body>
 
 <header>
     <h1>Профориентация</h1>
-    <p>Узнай, какая профессия тебе подходит</p>
+    <p>Оцени от 1 до 10, насколько тебе нравится то или иное занятие</p>
 </header>
 
 <div class="container">
     <div class="card" id="quiz-container">
         <form id="quiz-form">
-            <!-- Вопросы будут сгенерированы скриптом -->
+            <!-- Вопросы сгенерируются скриптом -->
         </form>
         <button type="button" class="btn" onclick="checkResults()">Узнать результат</button>
         <a href="index.html" class="btn back-btn">&larr; Вернуться на главную</a>
@@ -42,7 +101,7 @@
 
     <div id="result">
         <h2>Твоя сфера:</h2>
-        <h3 id="result-text" style="font-size: 1.5em; color: #d35400;"></h3>
+        <h3 id="result-text"></h3>
         <p id="result-desc" style="font-size: 1.1em; line-height: 1.5; margin-top: 15px;"></p>
         <button type="button" class="btn" style="background: #1a5276; max-width: 300px; margin: 20px auto 0;" onclick="location.reload()">Пройти еще раз</button>
         <a href="index.html" class="btn back-btn" style="max-width: 300px; margin: 10px auto 0;">На главную</a>
@@ -55,16 +114,21 @@
 
 <script>
     const questions = [
-        { text: "Тебе нравится ухаживать за растениями или животными?", type: 1 },
-        { text: "Ты любишь разбирать технику, чтобы понять, как она работает?", type: 2 },
-        { text: "Тебе нравится рисовать, писать тексты или снимать видео?", type: 3 },
-        { text: "Ты легко находишь общий язык с новыми людьми?", type: 4 },
-        { text: "Ты можешь долго наблюдать за природой или изучать ее?", type: 1 },
-        { text: "Тебе было бы интересно программировать или собирать роботов?", type: 2 },
-        { text: "Ты часто придумываешь нестандартные идеи и решения?", type: 3 },
-        { text: "Ты любишь помогать другим и решать их проблемы?", type: 4 },
-        { text: "Тебе интересно, как устроены экосистемы и климат?", type: 1 },
-        { text: "Ты получаешь удовольствие от работы с чертежами, схемами или механизмами?", type: 2 }
+        { text: "Ухаживать за растениями или животными", type: 1 },
+        { text: "Разбирать технику, чтобы понять, как она работает", type: 2 },
+        { text: "Рисовать, писать тексты или снимать видео", type: 3 },
+        { text: "Помогать другим людям и решать их проблемы", type: 4 },
+        { text: "Придумывать бизнес-идеи и считать деньги", type: 5 },
+        { text: "Наблюдать за природой или изучать экологию", type: 1 },
+        { text: "Программировать или собирать роботов", type: 2 },
+        { text: "Придумывать нестандартные творческие идеи", type: 3 },
+        { text: "Работать в команде и организовывать людей", type: 4 },
+        { text: "Убеждать людей и продавать товары/услуги", type: 5 },
+        { text: "Изучать биологию, анатомию или химию", type: 1 },
+        { text: "Работать с чертежами, схемами и механизмами", type: 2 },
+        { text: "Создавать дизайн, сайты или монтаж видео", type: 3 },
+        { text: "Проводить экскурсии или обучать других", type: 4 },
+        { text: "Анализировать рынок и строить планы", type: 5 }
     ];
 
     const form = document.getElementById('quiz-form');
@@ -72,33 +136,35 @@
     questions.forEach((q, index) => {
         const div = document.createElement('div');
         div.className = 'question-block';
+        
         div.innerHTML = `
-            <div class="question">${index + 1}. ${q.text}</div>
-            <label><input type="radio" name="q${index}" value="${q.type}" required> Да</label>
-            <label><input type="radio" name="q${index}" value="0" required> Нет</label>
+            <div class="question-header">
+                <div class="question">${index + 1}. ${q.text}</div>
+                <div class="value-display" id="val-${index}">5</div>
+            </div>
+            <div class="slider-container">
+                <input type="range" name="q${index}" min="1" max="10" value="5" step="1" required oninput="document.getElementById('val-${index}').innerText = this.value">
+                <div class="slider-labels">
+                    <span>1 - Совсем не мое</span>
+                    <span>10 - Обожаю</span>
+                </div>
+            </div>
         `;
         form.appendChild(div);
     });
 
     function checkResults() {
         const formData = new FormData(form);
-        let scores = { 1: 0, 2: 0, 3: 0, 4: 0 };
-        let answered = 0;
+        let scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
-        for (let value of formData.values()) {
-            answered++;
-            let type = parseInt(value);
-            if (type !== 0) {
-                scores[type]++;
+        for (let i = 0; i < questions.length; i++) {
+            const val = formData.get(`q${i}`);
+            if (val) {
+                scores[questions[i].type] += parseInt(val);
             }
         }
 
-        if (answered < questions.length) {
-            alert("Пожалуйста, ответь на все вопросы!");
-            return;
-        }
-
-        let maxType = 0;
+        let maxType = 1;
         let maxScore = -1;
         for (let type in scores) {
             if (scores[type] > maxScore) {
@@ -108,10 +174,11 @@
         }
 
         const results = {
-            1: { name: "Человек-Природа 🌿", desc: "Тебе подойдут профессии, связанные с экологией, биологией, сельским хозяйством и ветеринарией. Ты умеешь заботиться о живом!" },
-            2: { name: "Человек-Техника ⚙️", desc: "Твоя стихия — IT, инженерия, робототехника и программирование. Ты отлично разбираешься в устройствах и логических задачах!" },
-            3: { name: "Творческие профессии 🎨", desc: "Тебе подойдут дизайн, медиа, реклама и искусство. Ты генератор идей и умеешь создавать красивое!" },
-            4: { name: "Человек-Человек 🤝", desc: "Ты прирожденный лидер, педагог, менеджер или психолог. Ты умеешь работать в команде и помогать людям!" }
+            1: { name: "Биология и Природа 🌿", desc: "Тебе подойдут профессии, связанные с экологией, биологией, медициной, сельским хозяйством или ветеринарией." },
+            2: { name: "IT и Техника ⚙️", desc: "Твоя стихия — программирование, инженерия, робототехника и анализ данных." },
+            3: { name: "Творчество и Дизайн 🎨", desc: "Тебе подойдут дизайн, медиа, реклама, искусство и архитектура." },
+            4: { name: "Работа с людьми 🤝", desc: "Ты прирожденный лидер, педагог, менеджер или психолог." },
+            5: { name: "Бизнес и Экономика 📈", desc: "Тебе интересны предпринимательство, маркетинг, финансы и управление." }
         };
 
         document.getElementById('quiz-container').style.display = 'none';
@@ -119,6 +186,7 @@
         resultDiv.style.display = 'block';
         document.getElementById('result-text').innerText = results[maxType].name;
         document.getElementById('result-desc').innerText = results[maxType].desc;
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
     }
 </script>
 
