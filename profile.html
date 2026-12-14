@@ -8,14 +8,13 @@
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; }
         header { background: #1a5276; color: white; text-align: center; padding: 40px 20px; }
         header h1 { margin: 0; font-size: 2.2em; }
-        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; margin-bottom: 20px; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 25px 20px; margin-bottom: 20px; }
         
-        /* Выбор роли */
-        .role-selection { text-align: center; }
-        .role-btn { display: inline-block; width: 45%; padding: 20px; margin: 10px 2%; border-radius: 12px; border: 2px solid #ddd; cursor: pointer; font-size: 1.2em; font-weight: bold; transition: 0.3s; background: white; }
+        /* Выбор роли (ИСПРАВЛЕНО) */
+        .role-selection { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px;}
+        .role-btn { flex: 1; min-width: 130px; padding: 18px 10px; border-radius: 12px; border: 2px solid #ddd; cursor: pointer; font-size: 1.05em; font-weight: bold; transition: 0.3s; background: white; text-align: center;}
         .role-btn:hover { border-color: #1a5276; background: #f0f8ff; }
-        .role-btn.selected { border-color: #1abc9c; background: #e8f8f5; color: #16a085; }
 
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #1a5276; }
@@ -28,22 +27,21 @@
         .back-btn { background: #7f8c8d; font-size: 1em; padding: 12px; margin-top: 20px;}
         .back-btn:hover { background: #95a5a6; }
 
-        /* Профиль */
-        .profile-header { text-align: center; margin-bottom: 30px; }
+        .profile-header { text-align: center; margin-bottom: 25px; }
         .avatar { width: 80px; height: 80px; background: #1a5276; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2.5em; margin: 0 auto 15px; font-weight: bold;}
         
         .code-box { background: #fff3cd; border: 2px dashed #ffc107; padding: 15px; border-radius: 8px; text-align: center; margin: 20px 0; }
-        .code-box h3 { margin: 0 0 10px 0; color: #856404; }
-        .code-display { font-size: 2em; font-weight: bold; letter-spacing: 3px; color: #333; }
+        .code-box h3 { margin: 0 0 10px 0; color: #856404; font-size: 1.1em;}
+        .code-display { font-size: 1.8em; font-weight: bold; letter-spacing: 3px; color: #333; }
         
-        .section-title { border-bottom: 2px solid #eee; padding-bottom: 10px; color: #1a5276; margin-top: 30px; }
+        .section-title { border-bottom: 2px solid #eee; padding-bottom: 10px; color: #1a5276; margin-top: 25px; font-size: 1.1em;}
         
-        .child-card { background: #f8f9fa; border-radius: 12px; padding: 20px; margin-bottom: 20px; border-left: 5px solid #1abc9c; }
-        .child-name { font-size: 1.3em; font-weight: bold; color: #1a5276; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px;}
-        .info-row { margin-bottom: 10px; }
+        .child-card { background: #f8f9fa; border-radius: 12px; padding: 15px; margin-bottom: 15px; border-left: 5px solid #1abc9c; }
+        .child-name { font-size: 1.1em; font-weight: bold; color: #1a5276; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 8px;}
+        .info-row { margin-bottom: 10px; font-size: 0.95em; }
         .info-row span { font-weight: bold; color: #555; }
-        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px;}
-        .tag { background: #e8f8f5; color: #16a085; padding: 5px 12px; border-radius: 20px; font-size: 0.9em; font-weight: bold; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;}
+        .tag { background: #e8f8f5; color: #16a085; padding: 4px 10px; border-radius: 20px; font-size: 0.85em; font-weight: bold; }
 
         .hidden { display: none !important; }
     </style>
@@ -57,18 +55,16 @@
 <div class="container">
     <div class="card">
         
-        <!-- 1. ВЫБОР РОЛИ -->
         <div id="role-block">
-            <h3 style="text-align: center; color: #1a5276;">Кто ты?</h3>
+            <h3 style="text-align: center; color: #1a5276; margin-top: 0;">Кто ты?</h3>
             <div class="role-selection">
                 <button class="role-btn" onclick="selectRole('child')">👦 Я Подросток</button>
                 <button class="role-btn" onclick="selectRole('parent')">👨‍👩‍👦 Я Родитель</button>
             </div>
         </div>
 
-        <!-- 2. ФОРМА РЕГИСТРАЦИИ ПОДРОСТКА -->
         <div id="reg-child-block" class="hidden">
-            <h3 style="color: #1a5276;">Регистрация подростка</h3>
+            <h3 style="color: #1a5276; margin-top: 0;">Регистрация подростка</h3>
             <div class="form-group">
                 <label>Твое имя</label>
                 <input type="text" id="childName" placeholder="Например: Мария">
@@ -81,9 +77,8 @@
             <button class="btn back-btn" onclick="resetRole()">Назад</button>
         </div>
 
-        <!-- 3. ФОРМА РЕГИСТРАЦИИ РОДИТЕЛЯ -->
         <div id="reg-parent-block" class="hidden">
-            <h3 style="color: #1a5276;">Регистрация родителя</h3>
+            <h3 style="color: #1a5276; margin-top: 0;">Регистрация родителя</h3>
             <div class="form-group">
                 <label>Ваше имя</label>
                 <input type="text" id="parentName" placeholder="Например: Елена">
@@ -92,7 +87,6 @@
             <button class="btn back-btn" onclick="resetRole()">Назад</button>
         </div>
 
-        <!-- 4. ПРОФИЛЬ ПОДРОСТКА -->
         <div id="profile-child-block" class="hidden">
             <div class="profile-header">
                 <div class="avatar" id="child-avatar">М</div>
@@ -100,17 +94,16 @@
                 <p style="color: #666; margin: 5px 0;">Возраст: <span id="child-display-age">16</span> лет</p>
             </div>
 
-            <!-- Блок с игрой -->
-            <div style="background: #fff3cd; border: 2px dashed #ffc107; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.15);">
-                <h3 style="color: #856404; margin-top: 0;">🎮 Твой виртуальный питомец</h3>
-                <p style="color: #665c2a; font-size: 0.95em; margin-bottom: 15px;">Заведи друга, дай ему имя и помоги ему стать счастливым, ловя вкусняшки!</p>
-                <a href="game.html" style="display: inline-block; background: #e67e22; color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1.1em; box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3);">Играть &rarr;</a>
+            <div style="background: #fff3cd; border: 2px dashed #ffc107; padding: 20px 15px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
+                <h3 style="color: #856404; margin-top: 0; font-size: 1.1em;">🎮 Твой виртуальный питомец</h3>
+                <p style="color: #665c2a; font-size: 0.9em; margin-bottom: 15px;">Заведи друга, дай ему имя и помоги ему стать счастливым!</p>
+                <a href="game.html" style="display: inline-block; background: #e67e22; color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1em;">Играть &rarr;</a>
             </div>
 
             <div class="code-box">
                 <h3>Твой код для родителей</h3>
                 <div class="code-display" id="my-child-code">TC-0000</div>
-                <p style="margin: 10px 0 0 0; font-size: 0.8em; color: #856404;">Передай этот код родителям, чтобы они могли отслеживать твои успехи</p>
+                <p style="margin: 10px 0 0 0; font-size: 0.8em; color: #856404;">Передай этот код родителям</p>
             </div>
 
             <h3 class="section-title">📊 Результат теста</h3>
@@ -122,7 +115,6 @@
             <button class="btn btn-orange" style="margin-top: 20px;" onclick="logout()">Выйти из профиля</button>
         </div>
 
-        <!-- 5. ПРОФИЛЬ РОДИТЕЛЯ -->
         <div id="profile-parent-block" class="hidden">
             <div class="profile-header">
                 <div class="avatar" style="background: #e67e22;" id="parent-avatar">Е</div>
@@ -132,199 +124,7 @@
 
             <div id="add-child-section">
                 <h3 class="section-title">🔗 Добавить ребенка</h3>
-                <p style="color: #666; font-size: 0.9em;">Введите код, который выдал ваш ребенок в своем профиле.</p>
-                <div class="form-group" style="display: flex; gap: 10px;">
-                    <input type="text" id="inputChildCode" placeholder="Например: TC-8492" style="text-transform: uppercase;">
-                    <button class="btn" style="width: auto; padding: 12px 20px;" onclick="addChild()">Добавить</button>
-                </div>
-            </div>
-
-            <div id="children-list-block" class="hidden">
-                <h3 class="section-title">👨‍👩‍👦 Мои дети</h3>
-                <div id="children-container"></div>
-            </div>
-
-            <button class="btn btn-orange" style="margin-top: 20px;" onclick="logout()">Выйти из профиля</button>
-        </div>
-
-        <!-- Кнопка На главную -->
-        <a href="index.html" class="btn back-btn" id="main-page-btn">&larr; Вернуться на главную</a>
-    </div>
-</div>
-
-<script>
-    // --- ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ---
-    window.onload = function() {
-        const role = localStorage.getItem('userRole');
-        if (role === 'child') {
-            showChildProfile();
-        } else if (role === 'parent') {
-            showParentProfile();
-        } else {
-            document.getElementById('role-block').classList.remove('hidden');
-            document.getElementById('main-page-btn').classList.remove('hidden');
-        }
-    };
-
-    // --- ВЫБОР РОЛИ ---
-    function selectRole(role) {
-        document.getElementById('role-block').classList.add('hidden');
-        if (role === 'child') {
-            document.getElementById('reg-child-block').classList.remove('hidden');
-        } else {
-            document.getElementById('reg-parent-block').classList.remove('hidden');
-        }
-    }
-
-    function resetRole() {
-        document.getElementById('reg-child-block').classList.add('hidden');
-        document.getElementById('reg-parent-block').classList.add('hidden');
-        document.getElementById('role-block').classList.remove('hidden');
-    }
-
-    // --- РЕГИСТРАЦИЯ ПОДРОСТКА ---
-    function registerChild() {
-        const name = document.getElementById('childName').value.trim();
-        const age = document.getElementById('childAge').value.trim();
-
-        if (!name || !age) return alert('Заполните все поля!');
-        
-        const code = "TC-" + Math.floor(1000 + Math.random() * 9000);
-
-        localStorage.setItem('userRole', 'child');
-        localStorage.setItem('childName', name);
-        localStorage.setItem('childAge', age);
-        localStorage.setItem('childCode', code);
-
-        showChildProfile();
-    }
-
-    // --- РЕГИСТРАЦИЯ РОДИТЕЛЯ ---
-    function registerParent() {
-        const name = document.getElementById('parentName').value.trim();
-        if (!name) return alert('Введите имя!');
-
-        localStorage.setItem('userRole', 'parent');
-        localStorage.setItem('parentName', name);
-        
-        showParentProfile();
-    }
-
-    // --- ОТОБРАЖЕНИЕ ПРОФИЛЯ ПОДРОСТКА ---
-    function showChildProfile() {
-        document.getElementById('reg-child-block').classList.add('hidden');
-        document.getElementById('main-page-btn').classList.add('hidden');
-        document.getElementById('profile-child-block').classList.remove('hidden');
-
-        const name = localStorage.getItem('childName') || 'Подросток';
-        const age = localStorage.getItem('childAge') || '14';
-        const code = localStorage.getItem('childCode') || 'TC-0000';
-
-        document.getElementById('child-display-name').innerText = name;
-        document.getElementById('child-avatar').innerText = name.charAt(0).toUpperCase();
-        document.getElementById('child-display-age').innerText = age;
-        document.getElementById('my-child-code').innerText = code;
-
-        const testResult = localStorage.getItem('userSphere');
-        const testBox = document.getElementById('child-test-result');
-        if (testResult) {
-            testBox.innerHTML = `<b>Твоя сфера:</b> ${testResult}`;
-        } else {
-            testBox.innerHTML = `Тест еще не пройден. <a href="test.html" style="color:#16a085; font-weight:bold;">Пройти</a>`;
-        }
-
-        const savedVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
-        const vuzBox = document.getElementById('child-saved-vuzs');
-        if (savedVuzs.length > 0) {
-            vuzBox.innerHTML = savedVuzs.map(v => `<div class="tag" style="margin-bottom:5px; display:inline-block;">${v.name}</div>`).join(' ');
-        } else {
-            vuzBox.innerHTML = `<p style="color:#888;">Вузы пока не сохранены.</p>`;
-        }
-    }
-
-    // --- ОТОБРАЖЕНИЕ ПРОФИЛЯ РОДИТЕЛЯ ---
-    function showParentProfile() {
-        document.getElementById('reg-parent-block').classList.add('hidden');
-        document.getElementById('main-page-btn').classList.add('hidden');
-        document.getElementById('profile-parent-block').classList.remove('hidden');
-
-        const name = localStorage.getItem('parentName') || 'Родитель';
-        document.getElementById('parent-display-name').innerText = name;
-        document.getElementById('parent-avatar').innerText = name.charAt(0).toUpperCase();
-
-        renderChildren();
-    }
-
-    // --- ДОБАВЛЕНИЕ РЕБЕНКА РОДИТЕЛЕМ ---
-    function addChild() {
-        const inputCode = document.getElementById('inputChildCode').value.trim().toUpperCase();
-        if (!inputCode) return alert('Введите код ребенка!');
-
-        if (inputCode.startsWith('TC-')) {
-            let children = JSON.parse(localStorage.getItem('parentChildren')) || [];
-            
-            const childTest = localStorage.getItem('userSphere') || 'Тест не пройден';
-            const childVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
-
-            if (!children.some(c => c.code === inputCode)) {
-                children.push({
-                    code: inputCode,
-                    name: "Ребенок (" + inputCode + ")",
-                    testResult: childTest,
-                    vuzs: childVuzs
-                });
-                localStorage.setItem('parentChildren', JSON.stringify(children));
-                document.getElementById('inputChildCode').value = '';
-                alert('Ребенок успешно добавлен!');
-                renderChildren();
-            } else {
-                alert('Этот ребенок уже добавлен!');
-            }
-        } else {
-            alert('Неверный формат кода (должен начинаться на TC-).');
-        }
-    }
-
-    // --- ОТРИСОВКА СПИСКА ДЕТЕЙ ---
-    function renderChildren() {
-        const children = JSON.parse(localStorage.getItem('parentChildren')) || [];
-        const container = document.getElementById('children-container');
-        const block = document.getElementById('children-list-block');
-
-        if (children.length > 0) {
-            block.classList.remove('hidden');
-            container.innerHTML = '';
-            
-            children.forEach(child => {
-                let vuzsHtml = child.vuzs.length > 0 ? child.vuzs.map(v => `<span class="tag">${v.name}</span>`).join(' ') : '<span style="color:#888; font-size:0.9em;">Вузы не выбраны</span>';
-                
-                container.innerHTML += `
-                    <div class="child-card">
-                        <div class="child-name">👤 ${child.name}</div>
-                        
-                        <div class="info-row">
-                            <span>Результат теста:</span> 
-                            <div style="margin-top:5px;"><span class="tag" style="background:#e8f8f5; color:#16a085;">${child.testResult}</span></div>
-                        </div>
-
-                        <div class="info-row" style="margin-top:15px;">
-                            <span>Хочет поступить в:</span>
-                            <div class="tag-list">${vuzsHtml}</div>
-                        </div>
-                    </div>
-                `;
-            });
-        } else {
-            block.classList.add('hidden');
-        }
-    }
-
-    // --- ВЫХОД ---
-    function logout() {
-        localStorage.removeItem('userRole');
-        location.reload();
-    }
-</script>
-
-</body>
-</html>
+                <p style="color: #666; font-size: 0.9em;">Введите код, который выдал ваш ребенок.</p>
+                <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <input type="text" id="inputChildCode" placeholder="Например: TC-8492" style="text-transform: uppercase; flex: 1; min-width: 150px;">
+                    <button class="btn"
