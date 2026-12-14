@@ -3,92 +3,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мой путь — Платформа для подростков</title>
+    <title>Мой путь — Твой старт</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f7fb; color: #333; }
-        header { background: #1a5276; color: white; text-align: center; padding: 50px 20px; }
-        header h1 { margin: 0; font-size: 2.8em; letter-spacing: 1px;}
-        header p { font-size: 1.2em; opacity: 0.9; margin-top: 10px;}
-        
-        /* Кнопка профиля */
-        .profile-btn { display: inline-block; margin-top: 20px; background: #1abc9c; color: white; padding: 10px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; transition: 0.3s; }
-        .profile-btn:hover { background: #16a085; transform: translateY(-2px);}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #faf7f2;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            background-image: radial-gradient(#e5dfd6 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
 
-        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
-        
-        /* Блок с ИИ */
-        .ai-section { text-align: center; margin-bottom: 40px; }
-        .ai-btn { display: inline-block; background: #2c3e50; color: white; padding: 18px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 1.2em; box-shadow: 0 6px 15px rgba(44, 62, 80, 0.3); transition: 0.3s; border: 2px solid #34495e;}
-        .ai-btn:hover { background: #34495e; transform: scale(1.05); box-shadow: 0 8px 20px rgba(44, 62, 80, 0.4); }
+        .window {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            padding: 0 0 30px;
+            position: relative;
+        }
 
-        /* Карточки модулей */
-        .modules { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 30px; flex: 1; min-width: 250px; text-align: center; transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between;}
-        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-        .card h2 { color: #1a5276; margin-top: 0;}
-        .card p { color: #555; line-height: 1.6; flex-grow: 1;}
-        .card a { display: inline-block; margin-top: 15px; color: #e67e22; text-decoration: none; font-weight: bold; font-size: 1.1em; }
-        .card a:hover { text-decoration: underline; }
+        .window-bar {
+            background: #e8f1fb;
+            padding: 14px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.55rem;
+            color: #7a9ab8;
+            border-bottom: 1px solid #dbe6f3;
+        }
+        .window-bar .dots { display: flex; gap: 7px; }
+        .window-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #c8d6e5; }
 
-        /* Общая кнопка заявки */
-        .main-btn { display: inline-block; background: #e67e22; color: white; padding: 15px 35px; text-decoration: none; border-radius: 8px; font-size: 1.2em; margin-top: 40px; font-weight: bold; transition: 0.3s;}
-        .main-btn:hover { background: #d35400; transform: scale(1.05); }
-        
-        footer { text-align: center; padding: 30px; color: #888; font-size: 0.9em; margin-top: 50px; border-top: 1px solid #ddd; }
+        .content { padding: 35px 25px 0; position: relative; }
+
+        /* Ссылка на профиль справа сверху */
+        .profile-link {
+            display: inline-block;
+            background: #f0f7ff;
+            border: 1px solid #dbe9fb;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #4a5a6a;
+            text-decoration: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            float: right;
+            margin-bottom: 10px;
+        }
+        .profile-link:hover { background: #e8f1fb; transform: translateY(-2px); }
+
+        .hero-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.5rem;
+            line-height: 1.4;
+            text-align: center;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            color: #2d3a4a;
+            clear: both;
+        }
+        .hero-sub {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #7a8a9a;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .intro-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+            max-width: 80%;
+            color: #555;
+        }
+        .intro-text b { font-weight: 800; color: #2d3a4a; }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin: 30px 0;
+        }
+        .module-card {
+            border-radius: 20px;
+            background: #fff;
+            padding: 22px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            text-align: left;
+            transition: 0.25s;
+            border: 1px solid #f0ebe2;
+        }
+        .module-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
+        .module-card h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            color: #5a6b7b;
+        }
+        .module-card p {
+            font-size: 0.9rem;
+            color: #777;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .module-card a {
+            display: inline-block;
+            font-weight: 800;
+            color: #e88b3a;
+            text-decoration: none;
+            font-size: 0.88rem;
+        }
+        .module-card a:hover { text-decoration: underline; }
+
+        .ai-link-block {
+            text-align: center;
+            margin: 25px 0;
+        }
+        .ai-link {
+            display: inline-block;
+            background: #f0f7ff;
+            border: 1px solid #dbe9fb;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #4a5a6a;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            transition: 0.2s;
+        }
+        .ai-link:hover { transform: translateY(-2px); background: #e8f1fb; }
+
+        .bottom-bar {
+            margin-top: 30px;
+            padding-top: 18px;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #a0a0a0;
+            border-top: 1px solid #f0ebe2;
+        }
+
+        @media (max-width: 600px) {
+            .hero-title { font-size: 1.1rem; }
+            .intro-text { max-width: 100%; }
+            .content { padding: 28px 18px 0; }
+            .profile-link { float: none; display: block; text-align: center; margin: 0 auto 15px; }
+        }
     </style>
 </head>
 <body>
 
-<header>
-    <h1>Мой путь</h1>
-    <p>Безопасная подработка, профориентация и образование в одном месте</p>
-    <a href="profile.html" class="profile-btn">Мой профиль</a>
-</header>
-
-<div class="container">
-    
-    <!-- Блок с ИИ-помощником -->
-    <div class="ai-section">
-        <a href="ai.html" class="ai-btn">🤖 Спросить ИИ-помощника</a>
-    </div>
-
-    <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Что умеет наша платформа</h2>
-    
-    <!-- Карточки с модулями -->
-    <div class="modules">
-        <div class="card">
-            <div>
-                <h2>Работа</h2>
-                <p>Ищи подработки с гибким графиком. Безопасные сделки, защита от мошенников и быстрые выплаты.</p>
-            </div>
-            <a href="work.html">Найти подработку &rarr;</a>
-        </div>
-        
-        <div class="card">
-            <div>
-                <h2>Профориентация</h2>
-                <p>Пройди бесплатный тест и узнай, какая сфера деятельности подходит тебе больше всего.</p>
-            </div>
-            <a href="test.html" style="color: #e67e22; font-weight: bold;">Пройти тест &rarr;</a>
-        </div>
-        
-        <div class="card">
-            <div>
-                <h2>Образование</h2>
-                <p>Найди колледж или вуз по своим интересам. Удобный навигатор с проходными баллами и станциями метро.</p>
-            </div>
-            <a href="vuz.html">Перейти к выбору вуза &rarr;</a>
+<div class="window">
+    <div class="window-bar">
+        <span>MOY_PUT.EXE</span>
+        <div class="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
         </div>
     </div>
 
-    <div style="text-align: center;">
-        <a href="mailto:info@moyput.ru" class="main-btn">Оставить заявку</a>
+    <div class="content">
+
+        <!-- Кнопка профиля (авторизация и личный кабинет) -->
+        <a href="profile.html" class="profile-link">Мой профиль</a>
+
+        <h1 class="hero-title">ТВОЙ ПУТЬ<br>НАЧИНАЕТСЯ ЗДЕСЬ</h1>
+        <p class="hero-sub">Цифровая платформа для подростков 14–17 лет</p>
+
+        <div class="intro-text">
+            <b>«Мой путь»</b> — это безопасная подработка, профориентация и навигатор по вузам в одном месте. Без мошенников, с подтверждением родителей и понятными шагами к будущему.
+        </div>
+
+        <!-- 3 модуля -->
+        <div class="modules-grid">
+            <div class="module-card">
+                <h3>Работа</h3>
+                <p>Безопасные подработки с гибким графиком и подтверждением родителей.</p>
+                <a href="work.html">Найти работу &rarr;</a>
+            </div>
+            <div class="module-card">
+                <h3>Профориентация</h3>
+                <p>Бесплатный тест на определение сильных сторон и подходящих профессий.</p>
+                <a href="test.html">Пройти тест &rarr;</a>
+            </div>
+            <div class="module-card">
+                <h3>Образование</h3>
+                <p>Навигатор по московским вузам с баллами ЕГЭ и станциями метро.</p>
+                <a href="vuz.html">Смотреть вузы &rarr;</a>
+            </div>
+        </div>
+
+        <!-- ИИ-помощник -->
+        <div class="ai-link-block">
+            <a href="ai.html" class="ai-link">Спросить ИИ-помощника &rarr;</a>
+        </div>
+
+        <div class="bottom-bar">
+            <span>© 2026 «Мой путь»</span>
+            <span>Предпринимательский класс</span>
+        </div>
     </div>
 </div>
-
-<footer>
-    <p>© 2026 Бизнес-проект «Мой путь». Предпринимательский класс.</p>
-</footer>
 
 </body>
 </html>
