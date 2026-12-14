@@ -11,7 +11,6 @@
         .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 25px 20px; margin-bottom: 20px; }
         
-        /* Выбор роли (ИСПРАВЛЕНО) */
         .role-selection { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px;}
         .role-btn { flex: 1; min-width: 130px; padding: 18px 10px; border-radius: 12px; border: 2px solid #ddd; cursor: pointer; font-size: 1.05em; font-weight: bold; transition: 0.3s; background: white; text-align: center;}
         .role-btn:hover { border-color: #1a5276; background: #f0f8ff; }
@@ -94,12 +93,6 @@
                 <p style="color: #666; margin: 5px 0;">Возраст: <span id="child-display-age">16</span> лет</p>
             </div>
 
-            <div style="background: #fff3cd; border: 2px dashed #ffc107; padding: 20px 15px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
-                <h3 style="color: #856404; margin-top: 0; font-size: 1.1em;">🎮 Твой виртуальный питомец</h3>
-                <p style="color: #665c2a; font-size: 0.9em; margin-bottom: 15px;">Заведи друга, дай ему имя и помоги ему стать счастливым!</p>
-                <a href="game.html" style="display: inline-block; background: #e67e22; color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1em;">Играть &rarr;</a>
-            </div>
-
             <div class="code-box">
                 <h3>Твой код для родителей</h3>
                 <div class="code-display" id="my-child-code">TC-0000</div>
@@ -127,4 +120,176 @@
                 <p style="color: #666; font-size: 0.9em;">Введите код, который выдал ваш ребенок.</p>
                 <div class="form-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <input type="text" id="inputChildCode" placeholder="Например: TC-8492" style="text-transform: uppercase; flex: 1; min-width: 150px;">
-                    <button class="btn"
+                    <button class="btn" style="width: auto; padding: 12px 20px;" onclick="addChild()">Добавить</button>
+                </div>
+            </div>
+
+            <div id="children-list-block" class="hidden">
+                <h3 class="section-title">👨‍👩‍👦 Мои дети</h3>
+                <div id="children-container"></div>
+            </div>
+
+            <button class="btn btn-orange" style="margin-top: 20px;" onclick="logout()">Выйти из профиля</button>
+        </div>
+
+        <a href="index.html" class="btn back-btn" id="main-page-btn">&larr; Вернуться на главную</a>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        const role = localStorage.getItem('userRole');
+        if (role === 'child') {
+            showChildProfile();
+        } else if (role === 'parent') {
+            showParentProfile();
+        } else {
+            document.getElementById('role-block').classList.remove('hidden');
+            document.getElementById('main-page-btn').classList.remove('hidden');
+        }
+    };
+
+    function selectRole(role) {
+        document.getElementById('role-block').classList.add('hidden');
+        if (role === 'child') {
+            document.getElementById('reg-child-block').classList.remove('hidden');
+        } else {
+            document.getElementById('reg-parent-block').classList.remove('hidden');
+        }
+    }
+
+    function resetRole() {
+        document.getElementById('reg-child-block').classList.add('hidden');
+        document.getElementById('reg-parent-block').classList.add('hidden');
+        document.getElementById('role-block').classList.remove('hidden');
+    }
+
+    function registerChild() {
+        const name = document.getElementById('childName').value.trim();
+        const age = document.getElementById('childAge').value.trim();
+        if (!name || !age) return alert('Заполните все поля!');
+        const code = "TC-" + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem('userRole', 'child');
+        localStorage.setItem('childName', name);
+        localStorage.setItem('childAge', age);
+        localStorage.setItem('childCode', code);
+        showChildProfile();
+    }
+
+    function registerParent() {
+        const name = document.getElementById('parentName').value.trim();
+        if (!name) return alert('Введите имя!');
+        localStorage.setItem('userRole', 'parent');
+        localStorage.setItem('parentName', name);
+        showParentProfile();
+    }
+
+    function showChildProfile() {
+        document.getElementById('reg-child-block').classList.add('hidden');
+        document.getElementById('main-page-btn').classList.add('hidden');
+        document.getElementById('profile-child-block').classList.remove('hidden');
+
+        const name = localStorage.getItem('childName') || 'Подросток';
+        const age = localStorage.getItem('childAge') || '14';
+        const code = localStorage.getItem('childCode') || 'TC-0000';
+
+        document.getElementById('child-display-name').innerText = name;
+        document.getElementById('child-avatar').innerText = name.charAt(0).toUpperCase();
+        document.getElementById('child-display-age').innerText = age;
+        document.getElementById('my-child-code').innerText = code;
+
+        const testResult = localStorage.getItem('userSphere');
+        const testBox = document.getElementById('child-test-result');
+        if (testResult) {
+            testBox.innerHTML = `<b>Твоя сфера:</b> ${testResult}`;
+        } else {
+            testBox.innerHTML = `Тест еще не пройден. <a href="test.html" style="color:#16a085; font-weight:bold;">Пройти</a>`;
+        }
+
+        const savedVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
+        const vuzBox = document.getElementById('child-saved-vuzs');
+        if (savedVuzs.length > 0) {
+            vuzBox.innerHTML = savedVuzs.map(v => `<div class="tag" style="margin-bottom:5px; display:inline-block;">${v.name}</div>`).join(' ');
+        } else {
+            vuzBox.innerHTML = `<p style="color:#888;">Вузы пока не сохранены.</p>`;
+        }
+    }
+
+    function showParentProfile() {
+        document.getElementById('reg-parent-block').classList.add('hidden');
+        document.getElementById('main-page-btn').classList.add('hidden');
+        document.getElementById('profile-parent-block').classList.remove('hidden');
+
+        const name = localStorage.getItem('parentName') || 'Родитель';
+        document.getElementById('parent-display-name').innerText = name;
+        document.getElementById('parent-avatar').innerText = name.charAt(0).toUpperCase();
+
+        renderChildren();
+    }
+
+    function addChild() {
+        const inputCode = document.getElementById('inputChildCode').value.trim().toUpperCase();
+        if (!inputCode) return alert('Введите код ребенка!');
+
+        if (inputCode.startsWith('TC-')) {
+            let children = JSON.parse(localStorage.getItem('parentChildren')) || [];
+            const childTest = localStorage.getItem('userSphere') || 'Тест не пройден';
+            const childVuzs = JSON.parse(localStorage.getItem('savedVuzs')) || [];
+
+            if (!children.some(c => c.code === inputCode)) {
+                children.push({
+                    code: inputCode,
+                    name: "Ребенок (" + inputCode + ")",
+                    testResult: childTest,
+                    vuzs: childVuzs
+                });
+                localStorage.setItem('parentChildren', JSON.stringify(children));
+                document.getElementById('inputChildCode').value = '';
+                alert('Ребенок успешно добавлен!');
+                renderChildren();
+            } else {
+                alert('Этот ребенок уже добавлен!');
+            }
+        } else {
+            alert('Неверный формат кода (должен начинаться на TC-).');
+        }
+    }
+
+    function renderChildren() {
+        const children = JSON.parse(localStorage.getItem('parentChildren')) || [];
+        const container = document.getElementById('children-container');
+        const block = document.getElementById('children-list-block');
+
+        if (children.length > 0) {
+            block.classList.remove('hidden');
+            container.innerHTML = '';
+            
+            children.forEach(child => {
+                let vuzsHtml = child.vuzs.length > 0 ? child.vuzs.map(v => `<span class="tag">${v.name}</span>`).join(' ') : '<span style="color:#888; font-size:0.9em;">Вузы не выбраны</span>';
+                container.innerHTML += `
+                    <div class="child-card">
+                        <div class="child-name">👤 ${child.name}</div>
+                        <div class="info-row">
+                            <span>Результат теста:</span> 
+                            <div style="margin-top:5px;"><span class="tag" style="background:#e8f8f5; color:#16a085;">${child.testResult}</span></div>
+                        </div>
+                        <div class="info-row" style="margin-top:15px;">
+                            <span>Хочет поступить в:</span>
+                            <div class="tag-list">${vuzsHtml}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            block.classList.add('hidden');
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('userRole');
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
